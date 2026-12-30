@@ -140,6 +140,7 @@
   .covers li::after, .shelved::after { content: ""; position: absolute; z-index: -1; left: -.9rem; right: -.9rem; bottom: 0; height: 1.6rem; border: 9px solid transparent; border-image: url("/clay/slab-plum.webp") 40 fill / 9px stretch; filter: drop-shadow(0 7px 5px rgb(42 23 48 / .35)); }
   .covers li::after { left: -.8rem; right: -.8rem; }
   .covers { isolation: isolate; }
+  main { overflow-x: clip; }
   .covers li { animation: pop .6s step-end both; transform-origin: 50% 100%; }
   .covers li:nth-child(2n) { animation-delay: .08s; } .covers li:nth-child(3n) { animation-delay: .16s; } .covers li:nth-child(5n) { animation-delay: .24s; }
   .lift:hover { animation: wiggle .5s step-end infinite; }
