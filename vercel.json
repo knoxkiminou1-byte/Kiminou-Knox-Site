@@ -34,6 +34,11 @@
       "permanent": true
     },
     {
+      "source": "/splash",
+      "destination": "/",
+      "permanent": true
+    },
+    {
       "source": "/home",
       "destination": "/",
       "permanent": true
@@ -204,12 +209,6 @@
       "permanent": true
     }
   ],
-  "rewrites": [
-    {
-      "source": "/((?!api/.*|.*\\..*).*)",
-      "destination": "/index.html"
-    }
-  ],
   "headers": [
     {
       "source": "/:path*",
@@ -236,11 +235,11 @@
       ]
     },
     {
-      "source": "/splash",
+      "source": "/(clay|cards|covers|photos)/:path*",
       "headers": [
         {
-          "key": "X-Robots-Tag",
-          "value": "noindex, follow"
+          "key": "Cache-Control",
+          "value": "public, max-age=604800, stale-while-revalidate=86400"
         }
       ]
     },

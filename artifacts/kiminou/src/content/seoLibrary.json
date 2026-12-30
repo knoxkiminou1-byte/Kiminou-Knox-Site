@@ -2,22 +2,24 @@
   "pages": [
     {
       "loc": "/poetry",
-      "title": "Kiminou Knox Poetry | Faith, Love, Discipline, and Black Boyhood",
-      "description": "Read selected poetry excerpts by Kiminou Knox across faith, love, discipline, healing, identity, and Black boyhood, with links to books and author pages.",
-      "eyebrow": "Poetry Library",
-      "h1": "Poetry by Kiminou Knox",
-      "intro": "A reader-first archive for the poems, books, and recurring themes in Kiminou Knox's work. Start with the excerpts, then move into the full collections.",
-      "keywords": ["Kiminou Knox poetry", "Kiminou Knox poet", "poetry books", "Black poet", "faith poetry"],
+      "title": "Poetry by Kiminou Knox | Poems on Faith, Love and Boyhood",
+      "description": "Read poems and lines by Kiminou Knox on faith, love, discipline, healing and Black boyhood, with links to the books they come from.",
+      "eyebrow": "Poetry",
+      "h1": "Poetry",
+      "intro": "Some lines from the books, then seven short poems you can read right here.",
+      "keywords": [
+        "Kiminou Knox poetry",
+        "Kiminou Knox poet",
+        "poetry books",
+        "Black poet",
+        "faith poetry"
+      ],
       "image": "/kiminou-knox-social-share.png",
       "schemaType": "CollectionPage",
       "sections": [
         {
-          "heading": "Core Themes",
-          "text": "Faith, discipline, healing, love, Black boyhood, knowledge, identity, and purpose run through Kiminou Knox's poetry and public writing."
-        },
-        {
-          "heading": "Where To Go Next",
-          "text": "Use this page as the clean archive, then read the books page, author profile, and individual poetry theme pages for deeper context."
+          "heading": "Poetry",
+          "text": "Some lines from the books, then seven short poems you can read right here."
         }
       ],
       "excerpts": [
@@ -41,26 +43,52 @@
         }
       ],
       "links": [
-        { "label": "Books", "href": "/books" },
-        { "label": "Author Profile", "href": "/author" },
-        { "label": "Faith Poetry", "href": "/poetry/faith" },
-        { "label": "Quotes", "href": "/quotes" }
-      ]
+        {
+          "label": "Faith poems",
+          "href": "/poetry/faith"
+        },
+        {
+          "label": "Love poems",
+          "href": "/poetry/love"
+        },
+        {
+          "label": "Healing poems",
+          "href": "/poetry/healing"
+        },
+        {
+          "label": "Poems on discipline",
+          "href": "/poetry/discipline"
+        },
+        {
+          "label": "Quotes",
+          "href": "/quotes"
+        },
+        {
+          "label": "Books",
+          "href": "/books"
+        }
+      ],
+      "prop": "pencil"
     },
     {
       "loc": "/poetry/faith",
-      "title": "Faith Poetry by Kiminou Knox | Our Father?, Purpose, and Divine Silence",
-      "description": "Selected faith poetry by Kiminou Knox from Our Father? and related work on God, doubt, prayer, purpose, and spiritual honesty.",
-      "eyebrow": "Faith Poetry",
-      "h1": "Faith that still asks questions",
-      "intro": "Kiminou Knox writes about God with reverence and honesty. The faith poems hold prayer, doubt, silence, purpose, and the pressure of still believing.",
-      "keywords": ["Kiminou Knox faith poetry", "Christian poetry", "God and purpose", "Our Father Kiminou Knox"],
+      "title": "Faith Poems by Kiminou Knox | Prayer, Doubt and Silence",
+      "description": "Faith poems by Kiminou Knox from Our Father?, about praying, doubting and waiting on a God who goes quiet.",
+      "eyebrow": "Faith poems",
+      "h1": "Faith poems",
+      "intro": "I put a question mark on the title of Our Father? because the question was real. These lines come from that book.",
+      "keywords": [
+        "Kiminou Knox faith poetry",
+        "Christian poetry",
+        "God and purpose",
+        "Our Father Kiminou Knox"
+      ],
       "image": "/covers/kiminou-knox-our-father-poetry.jpg",
       "schemaType": "CollectionPage",
       "sections": [
         {
-          "heading": "Why This Lane Matters",
-          "text": "The faith work gives readers a direct path into Our Father?, KimYaps, and the spiritual questions that shape Kiminou's public voice."
+          "heading": "Faith poems",
+          "text": "I put a question mark on the title of Our Father? because the question was real. These lines come from that book."
         }
       ],
       "excerpts": [
@@ -78,25 +106,40 @@
         }
       ],
       "links": [
-        { "label": "Our Father?", "href": "/books/our-father" },
-        { "label": "KimYaps", "href": "/podcast" },
-        { "label": "Faith and Purpose Quotes", "href": "/quotes/faith-and-purpose" }
-      ]
+        {
+          "label": "Our Father?",
+          "href": "/books/our-father"
+        },
+        {
+          "label": "KimYaps",
+          "href": "/podcast"
+        },
+        {
+          "label": "Quotes on faith and purpose",
+          "href": "/quotes/faith-and-purpose"
+        }
+      ],
+      "prop": "candle"
     },
     {
       "loc": "/poetry/discipline",
-      "title": "Discipline Poetry by Kiminou Knox | Excellence, Sport, and Voice",
-      "description": "Poetry and writing by Kiminou Knox on discipline, excellence, athletics, creative work, and the cost of showing up.",
-      "eyebrow": "Discipline",
-      "h1": "Discipline on the page and on the court",
-      "intro": "The basketball work and the writing work meet here: repetition, focus, faith, pressure, and the responsibility to keep building when attention is not guaranteed.",
-      "keywords": ["discipline poetry", "Kiminou Knox athlete author", "discipline quotes", "excellence poetry"],
+      "title": "Poems on Discipline by Kiminou Knox | Basketball and Writing",
+      "description": "Lines by Kiminou Knox on discipline, choices, basketball and writing, from The Spirit of Solomon and the essays.",
+      "eyebrow": "Poems on discipline",
+      "h1": "Poems on discipline",
+      "intro": "The same practice that gets you to film study gets you to a blank page.",
+      "keywords": [
+        "discipline poetry",
+        "Kiminou Knox athlete author",
+        "discipline quotes",
+        "excellence poetry"
+      ],
       "image": "/photos/kiminou-knox/kiminou-knox-basketball-jump-shot.jpg",
       "schemaType": "CollectionPage",
       "sections": [
         {
-          "heading": "The Thread",
-          "text": "Discipline is the bridge between Kiminou's books, sport, speaking, and youth work."
+          "heading": "Poems on discipline",
+          "text": "The same practice that gets you to film study gets you to a blank page."
         }
       ],
       "excerpts": [
@@ -114,25 +157,40 @@
         }
       ],
       "links": [
-        { "label": "Sports", "href": "/sports" },
-        { "label": "Speaking", "href": "/speaking" },
-        { "label": "Discipline Quotes", "href": "/quotes/discipline-and-excellence" }
-      ]
+        {
+          "label": "Athletics",
+          "href": "/sports"
+        },
+        {
+          "label": "Speaking",
+          "href": "/speaking"
+        },
+        {
+          "label": "Quotes on discipline",
+          "href": "/quotes/discipline-and-excellence"
+        }
+      ],
+      "prop": "ball"
     },
     {
       "loc": "/poetry/healing",
-      "title": "Healing Poetry by Kiminou Knox | Silence, Masculinity, and Voice",
-      "description": "Healing poetry by Kiminou Knox from Boys Raised in Silence and related work on masculinity, emotional honesty, and finding voice.",
-      "eyebrow": "Healing Poetry",
-      "h1": "Words for what silence kept",
-      "intro": "This page gathers the poems and ideas that speak to boys, men, silence, vulnerability, and the slow work of learning to tell the truth.",
-      "keywords": ["healing poetry", "Black men healing", "Boys Raised in Silence", "Kiminou Knox healing poetry"],
-      "image": "/covers/kiminou-knox-boys-raised-in-silence.png",
+      "title": "Healing Poems by Kiminou Knox | Boys Raised in Silence",
+      "description": "Healing poems by Kiminou Knox from Boys Raised in Silence, for boys and men learning to say what hurts.",
+      "eyebrow": "Healing poems",
+      "h1": "Healing poems",
+      "intro": "For boys and men who were told to keep it to themselves. These lines come from Boys Raised in Silence.",
+      "keywords": [
+        "healing poetry",
+        "Black men healing",
+        "Boys Raised in Silence",
+        "Kiminou Knox healing poetry"
+      ],
+      "image": "/covers/boys-raised-in-silence-title-card.svg",
       "schemaType": "CollectionPage",
       "sections": [
         {
-          "heading": "Reader Path",
-          "text": "Start with Boys Raised in Silence, then move into the KimYaps episodes and essays that talk through pain, pressure, relationships, and grace."
+          "heading": "Healing poems",
+          "text": "For boys and men who were told to keep it to themselves. These lines come from Boys Raised in Silence."
         }
       ],
       "excerpts": [
@@ -150,25 +208,40 @@
         }
       ],
       "links": [
-        { "label": "Boys Raised in Silence", "href": "/books/boys-raised-in-silence" },
-        { "label": "KimYaps", "href": "/podcast" },
-        { "label": "Blog", "href": "/blog" }
-      ]
+        {
+          "label": "Boys Raised in Silence",
+          "href": "/books/boys-raised-in-silence"
+        },
+        {
+          "label": "KimYaps",
+          "href": "/podcast"
+        },
+        {
+          "label": "Essays",
+          "href": "/blog"
+        }
+      ],
+      "prop": "heart"
     },
     {
       "loc": "/poetry/love",
-      "title": "Love Poetry by Kiminou Knox | Hopeless Romantic and Honest Lines",
-      "description": "Love poetry by Kiminou Knox from Hopeless Romantic and related writing on heartbreak, tenderness, closure, longing, and honest love.",
-      "eyebrow": "Love Poetry",
-      "h1": "Tender without pretending",
-      "intro": "The love poems are direct, young, wounded, hopeful, and specific. They belong to the same public voice as the faith poems: honest before polished.",
-      "keywords": ["love poetry", "Hopeless Romantic Kiminou Knox", "healing love poems", "poetry book"],
+      "title": "Love Poems by Kiminou Knox | Hopeless Romantic",
+      "description": "Love poems by Kiminou Knox from Hopeless Romantic, about longing, heartbreak and learning to let go.",
+      "eyebrow": "Love poems",
+      "h1": "Love poems",
+      "intro": "From Hopeless Romantic, for the ones who feel everything.",
+      "keywords": [
+        "love poetry",
+        "Hopeless Romantic Kiminou Knox",
+        "healing love poems",
+        "poetry book"
+      ],
       "image": "/covers/kiminou-knox-hopeless-romantic-poetry.jpg",
       "schemaType": "CollectionPage",
       "sections": [
         {
-          "heading": "Book Lane",
-          "text": "Hopeless Romantic is the direct book path for readers who find Kiminou through love poems, heartbreak quotes, and tender lines."
+          "heading": "Love poems",
+          "text": "From Hopeless Romantic, for the ones who feel everything."
         }
       ],
       "excerpts": [
@@ -186,25 +259,41 @@
         }
       ],
       "links": [
-        { "label": "Hopeless Romantic", "href": "/books/hopeless-romantic" },
-        { "label": "Books", "href": "/books" },
-        { "label": "Quotes", "href": "/quotes" }
-      ]
+        {
+          "label": "Hopeless Romantic",
+          "href": "/books/hopeless-romantic"
+        },
+        {
+          "label": "Books",
+          "href": "/books"
+        },
+        {
+          "label": "Quotes",
+          "href": "/quotes"
+        }
+      ],
+      "prop": "heart"
     },
     {
       "loc": "/quotes",
-      "title": "Kiminou Knox Quotes | Faith, Discipline, Love, and Purpose",
-      "description": "Selected quotes and short lines by Kiminou Knox for readers looking for faith, discipline, healing, love, identity, and purpose.",
-      "eyebrow": "Quote Archive",
-      "h1": "Lines worth carrying",
-      "intro": "Short, public-safe lines from Kiminou Knox's books and essays, organized for readers who want one clean place to start.",
-      "keywords": ["Kiminou Knox quotes", "faith quotes", "discipline quotes", "poetry quotes", "purpose quotes"],
+      "title": "Kiminou Knox Quotes | Lines From the Books and Essays",
+      "description": "Short quotes by Kiminou Knox on purpose, faith and discipline, each linked to the book or essay it comes from.",
+      "eyebrow": "Quotes",
+      "h1": "Quotes",
+      "intro": "Short lines from the books and essays, each with a link to where it came from.",
+      "keywords": [
+        "Kiminou Knox quotes",
+        "faith quotes",
+        "discipline quotes",
+        "poetry quotes",
+        "purpose quotes"
+      ],
       "image": "/kiminou-knox-social-share.png",
       "schemaType": "CollectionPage",
       "sections": [
         {
-          "heading": "Use This Page",
-          "text": "This quote page links every short line back to a book, essay, or deeper theme page so readers can follow the work."
+          "heading": "Quotes",
+          "text": "Short lines from the books and essays, each with a link to where it came from."
         }
       ],
       "excerpts": [
@@ -228,25 +317,40 @@
         }
       ],
       "links": [
-        { "label": "Faith and Purpose", "href": "/quotes/faith-and-purpose" },
-        { "label": "Discipline and Excellence", "href": "/quotes/discipline-and-excellence" },
-        { "label": "Poetry", "href": "/poetry" }
-      ]
+        {
+          "label": "Faith and purpose",
+          "href": "/quotes/faith-and-purpose"
+        },
+        {
+          "label": "Discipline and excellence",
+          "href": "/quotes/discipline-and-excellence"
+        },
+        {
+          "label": "Poetry",
+          "href": "/poetry"
+        }
+      ],
+      "prop": "paper"
     },
     {
       "loc": "/quotes/faith-and-purpose",
       "title": "Faith and Purpose Quotes by Kiminou Knox",
-      "description": "Faith and purpose quotes by Kiminou Knox from poetry, essays, Our Father?, KimYaps themes, and the public author voice.",
-      "eyebrow": "Faith and Purpose",
-      "h1": "Faith and purpose quotes",
-      "intro": "A focused set of short lines for readers who enter through faith, God, calling, prayer, purpose, and spiritual conviction.",
-      "keywords": ["faith and purpose quotes", "God and purpose", "Kiminou Knox faith", "Christian poetry quotes"],
+      "description": "Quotes about faith, prayer and purpose by Kiminou Knox, from Our Father? and Poems from a Black Boy.",
+      "eyebrow": "Quotes on faith and purpose",
+      "h1": "Quotes on faith and purpose",
+      "intro": "From Our Father? and Poems from a Black Boy.",
+      "keywords": [
+        "faith and purpose quotes",
+        "God and purpose",
+        "Kiminou Knox faith",
+        "Christian poetry quotes"
+      ],
       "image": "/covers/kiminou-knox-our-father-poetry.jpg",
       "schemaType": "CollectionPage",
       "sections": [
         {
-          "heading": "Reader Path",
-          "text": "These lines point readers toward Our Father?, KimYaps, and the faith-centered essays on the official site."
+          "heading": "Quotes on faith and purpose",
+          "text": "From Our Father? and Poems from a Black Boy."
         }
       ],
       "excerpts": [
@@ -264,25 +368,40 @@
         }
       ],
       "links": [
-        { "label": "Our Father?", "href": "/books/our-father" },
-        { "label": "Faith Poetry", "href": "/poetry/faith" },
-        { "label": "KimYaps", "href": "/podcast" }
-      ]
+        {
+          "label": "Our Father?",
+          "href": "/books/our-father"
+        },
+        {
+          "label": "Faith poems",
+          "href": "/poetry/faith"
+        },
+        {
+          "label": "KimYaps",
+          "href": "/podcast"
+        }
+      ],
+      "prop": "candle"
     },
     {
       "loc": "/quotes/discipline-and-excellence",
-      "title": "Discipline and Excellence Quotes by Kiminou Knox",
-      "description": "Discipline and excellence quotes by Kiminou Knox connected to sport, writing, leadership, purpose, and creative work.",
-      "eyebrow": "Discipline and Excellence",
-      "h1": "Discipline and excellence quotes",
-      "intro": "A focused page for the lines that connect Kiminou's athlete life, writing life, and public work around excellence.",
-      "keywords": ["discipline quotes", "excellence quotes", "Kiminou Knox discipline", "athlete author quotes"],
-      "image": "/photos/kiminou-knox/kiminou-knox-basketball-huddle.jpg",
+      "title": "Discipline Quotes by Kiminou Knox | Sport and Writing",
+      "description": "Quotes about discipline and choices by Kiminou Knox, from an essay on basketball and writing and The Spirit of Solomon.",
+      "eyebrow": "Quotes on discipline and excellence",
+      "h1": "Quotes on discipline and excellence",
+      "intro": "From an essay about basketball and writing, and from The Spirit of Solomon.",
+      "keywords": [
+        "discipline quotes",
+        "excellence quotes",
+        "Kiminou Knox discipline",
+        "athlete author quotes"
+      ],
+      "image": "/photos/kiminou-knox/kiminou-knox-basketball-team-sideline.jpg",
       "schemaType": "CollectionPage",
       "sections": [
         {
-          "heading": "Reader Path",
-          "text": "These quotes are built for readers who find Kiminou through sports, motivation, purpose, writing, and the discipline of becoming."
+          "heading": "Quotes on discipline and excellence",
+          "text": "From an essay about basketball and writing, and from The Spirit of Solomon."
         }
       ],
       "excerpts": [
@@ -300,10 +419,20 @@
         }
       ],
       "links": [
-        { "label": "Sports", "href": "/sports" },
-        { "label": "Discipline Poetry", "href": "/poetry/discipline" },
-        { "label": "Speaking", "href": "/speaking" }
-      ]
+        {
+          "label": "Athletics",
+          "href": "/sports"
+        },
+        {
+          "label": "Poems on discipline",
+          "href": "/poetry/discipline"
+        },
+        {
+          "label": "Speaking",
+          "href": "/speaking"
+        }
+      ],
+      "prop": "ball"
     }
   ]
 }

@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Out } from "@/components/clay/kit";
+import { useQueryParam } from "@/lib/useQueryParam";
 
 export const FAMILY_PEOPLE = [
   {name:"Rev. Elisha Bonaparte McNair",branch:"McNair",relation:"Great-grandfather",note:"Military chaplain in postwar Germany; named in Martha Stark's 1949 account.",source:"Remapping Black Germany; family interview"},
@@ -14,29 +16,47 @@ export const FAMILY_PEOPLE = [
   {name:"Kiminou Knox",branch:"Knox",relation:"Next generation",note:"Son of RaShida Knox; author and poet.",source:"Family-confirmed relationship"}
 ];
 const publicSources = [
- {title:"Dr. Faye McNair-Knox — organizational memorial",publisher:"One East Palo Alto",url:"https://www.1epa.org/home/one-east-palo-alto-pays-homage-to-our-fearless-leader-dr-faye-mcnair-knox",detail:"Organizational history, public service, family memorial."},
+ {title:"Memorial for Dr. Faye McNair-Knox",publisher:"One East Palo Alto",url:"https://web.archive.org/web/20260905135815/https://www.1epa.org/home/one-east-palo-alto-pays-homage-to-our-fearless-leader-dr-faye-mcnair-knox",detail:"Organizational history, public service, family memorial."},
  {title:"Warren Award: Dr. Faye McNair Knox",publisher:"County of San Mateo",url:"https://www.smcgov.org/district-4/news/warren-award-dr-faye-mcnair-knox",detail:"Public recognition of community leadership."},
  {title:"Dr. Faye McNair Knox",publisher:"East Palo Alto Today",url:"https://www.epatoday.org/post/dr-faye-mcnair-knox",detail:"Published memorial and family history."},
- {title:"Estella Mavis Knox — obituary",publisher:"East Bay Times / Legacy",url:"https://www.legacy.com/us/obituaries/eastbaytimes/name/estella-knox-obituary?id=16678687",detail:"Published Knox family record."},
- {title:"Keepers of Home: Muisi-kongo & Kiazi Malonga",publisher:"Dancers’ Group · 2023",url:"https://dancersgroup.org/2023/04/keepers-of-home-muisi-kongo-kiazi-malonga/",detail:"Oral history and family photographs."},
+ {title:"Obituary for Estella Mavis Knox",publisher:"East Bay Times / Legacy",url:"https://www.legacy.com/us/obituaries/eastbaytimes/name/estella-knox-obituary?id=16678687",detail:"Published Knox family record."},
+ {title:"Keepers of Home: Muisi-kongo & Kiazi Malonga",publisher:"Dancers’ Group, 2023",url:"https://dancersgroup.org/2023/04/keepers-of-home-muisi-kongo-kiazi-malonga/",detail:"Oral history and family photographs."},
  {title:"Fua Dia Congo",publisher:"Malonga Arts Collective",url:"https://malongaartscollective.org/fua-dia-congo-about/",detail:"Institutional history of the dance company."},
  {title:"Muisi-kongo Malonga",publisher:"Alliance for California Traditional Arts",url:"https://actaonline.org/profile/muisi-kongo-malonga/",detail:"Artist profile and cultural lineage."},
  {title:"Remapping Black Germany",publisher:"Project MUSE / University of Massachusetts Press",url:"https://muse.jhu.edu/book/56819",detail:"Scholarly collection containing Martha Stark’s 1949 account."}
 ];
-export default function FamilyDirectory(){
-  const [query,setQuery]=useState(()=>new URLSearchParams(window.location.search).get("relative")??"");
-  const [branch,setBranch]=useState("All");
-  const results=FAMILY_PEOPLE.filter(p=>(branch==="All"||p.branch===branch)&&[p.name,p.relation,p.note].join(" ").toLowerCase().includes(query.trim().toLowerCase()));
-  return <section id="family-directory" className="mt-14 scroll-mt-28" aria-labelledby="family-directory-heading">
-    <h3 id="family-directory-heading" className="font-serif text-3xl text-white mb-4">Family directory</h3>
-    <p className="text-sm text-white/70 mb-6">Select a person to read a short record and its evidence trail. This is a selected maternal archive.</p>
-    <div className="grid gap-4 sm:grid-cols-2 mb-6">
-      <label className="text-sm text-white/80">Search relatives<input type="search" value={query} onChange={e=>setQuery(e.target.value)} className="mt-2 block w-full border border-white/25 bg-black p-3" /></label>
-      <label className="text-sm text-white/80">Branch<select value={branch} onChange={e=>setBranch(e.target.value)} className="mt-2 block w-full border border-white/25 bg-black p-3">{["All","McNair","Knox","Connected"].map(b=><option key={b}>{b}</option>)}</select></label>
-    </div>
-    <p aria-live="polite" className="text-sm text-white/65 mb-4">{results.length} family records</p>
-    <div className="grid gap-3 sm:grid-cols-2">{results.map(p=><details key={p.name} className="border border-white/15 p-4"><summary className="cursor-pointer text-amber-100 font-serif text-lg">{p.name}<span className="block text-xs text-white/65 font-sans mt-1">{p.relation}</span></summary><p className="text-sm text-white/75 mt-4">{p.note}</p><p className="text-xs text-white/60 mt-3">Evidence: {p.source}</p></details>)}</div>
-    {!results.length && <p className="text-white/75">No matching relatives. <button onClick={()=>{setQuery("");setBranch("All")}} className="text-amber-200 underline">Reset search</button></p>}
-    <section className="mt-14 border-t border-white/15 pt-8" aria-labelledby="family-sources"><h3 id="family-sources" className="font-serif text-2xl text-white mb-3">Historical records &amp; photographs</h3><p className="text-sm text-white/70 mb-5">Open the original sources for published memorials, historical material and family photographs. Linked documents remain with their respective publishers; private family records are not reproduced here.</p><div className="grid gap-3 sm:grid-cols-2">{publicSources.map(s=><article key={s.url} className="border border-white/15 p-4"><p className="text-xs text-amber-300">{s.publisher}</p><a href={s.url} target="_blank" rel="noopener noreferrer" className="block font-serif text-lg mt-2 text-white underline underline-offset-4">{s.title}</a><p className="text-sm text-white/70 mt-2">{s.detail}</p></article>)}</div></section>
-  </section>;
+
+export default function FamilyDirectory() {
+  const [query, setQuery] = useQueryParam("relative");
+  const [branch, setBranch] = useState("All");
+  const results = FAMILY_PEOPLE.filter((p) => (branch === "All" || p.branch === branch) && [p.name, p.relation, p.note].join(" ").toLowerCase().includes(query.trim().toLowerCase()));
+  return (
+    <>
+      <section id="family-directory" className="mt-16" aria-labelledby="family-directory-heading">
+        <h3 id="family-directory-heading" className="!text-3xl">Look someone up</h3>
+        <div className="mt-5 flex flex-wrap items-end gap-5">
+          <label className="field grow sm:max-w-sm">Search relatives<input type="search" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
+          <label className="field">Branch<select value={branch} onChange={(e) => setBranch(e.target.value)}>{["All", "McNair", "Knox", "Connected"].map((b) => <option key={b}>{b}</option>)}</select></label>
+          <p aria-live="polite" className="soft pb-3">{results.length} {results.length === 1 ? "person" : "people"}</p>
+        </div>
+        <ul className="mt-8 grid gap-x-12 gap-y-7 md:grid-cols-2">
+          {results.map((p) => (
+            <li key={p.name}>
+              <h4 className="font-display text-xl">{p.name}</h4>
+              <p>{p.relation}. {p.note}</p>
+              <p className="soft small">Source: {p.source}</p>
+            </li>
+          ))}
+        </ul>
+        {!results.length && <p className="mt-6">Nobody by that name yet. <button type="button" className="link" onClick={() => { setQuery(""); setBranch("All"); }}>Show everyone</button></p>}
+      </section>
+      <section className="mt-16" aria-labelledby="family-sources">
+        <h3 id="family-sources" className="!text-3xl">Where this comes from</h3>
+        <p className="mt-3 max-w-2xl">These are the published records. Private family papers aren't reproduced here.</p>
+        <ul className="mt-6 grid gap-x-12 gap-y-6 md:grid-cols-2">
+          {publicSources.map((s) => <li key={s.url}><Out href={s.url}>{s.title}</Out><p className="small">{s.publisher}. {s.detail}</p></li>)}
+        </ul>
+      </section>
+    </>
+  );
 }

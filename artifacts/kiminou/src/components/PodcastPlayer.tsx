@@ -1,28 +1,54 @@
-import { createContext, useContext, useRef, useState, useEffect, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "wouter";
-type Episode = { title: string; audioUrl: string; audioType?: string };
-const Context = createContext<{episode:Episode|null;play:(episode:Episode)=>void}>({episode:null,play:()=>{}});
-export const usePodcastPlayer=()=>useContext(Context);
-export function PodcastPlayerProvider({children}:{children:ReactNode}){
-  const [episode,setEpisode]=useState<Episode|null>(null);
-  const audio=useRef<HTMLAudioElement>(null);
-  const [error,setError]=useState("");
-  const play=(next:Episode)=>{
-    if(!/^https?:\/\//i.test(next.audioUrl))return;
+
+type Episode = { title: string; audioUrl: string };
+const Context = createContext<{ episode: Episode | null; play: (episode: Episode) => void }>({ episode: null, play: () => {} });
+export const usePodcastPlayer = () => useContext(Context);
+
+/** Sits outside the routes, so an episode keeps playing while you move around the site. */
+export function PodcastPlayerProvider({ children }: { children: ReactNode }) {
+  const [episode, setEpisode] = useState<Episode | null>(null);
+  const [error, setError] = useState("");
+  const audio = useRef<HTMLAudioElement>(null);
+
+  const play = (next: Episode) => {
+    if (!/^https?:\/\//i.test(next.audioUrl)) return;
     setError("");
     setEpisode(next);
-    if(audio.current){if(audio.current.getAttribute("src")!==next.audioUrl){audio.current.src=next.audioUrl;}void audio.current.play().catch(()=>setError("Press play to start the episode."));}
+    const el = audio.current;
+    if (!el) return;
+    if (el.getAttribute("src") !== next.audioUrl) el.src = next.audioUrl;
+    void el.play().catch(() => setError("Press play to start the episode."));
   };
-  useEffect(()=>{document.documentElement.classList.toggle("podcast-playing",!!episode);return()=>document.documentElement.classList.remove("podcast-playing");},[episode]);
-  return <Context.Provider value={{episode,play}}>
-    {children}
-    <aside hidden={!episode} className="fixed bottom-0 left-0 right-0 z-[180] bg-neutral-950 border-t border-amber-400/35 px-4 py-3 text-white" aria-label="KimYaps audio player">
-      <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4">
-        <div className="min-w-0 flex-1"><Link href="/podcast" className="text-xs text-amber-200">KimYaps</Link><p className="truncate text-sm font-medium">{episode?.title}</p></div>
-        <audio ref={audio} controls preload="none" className="w-full sm:w-[340px]" aria-label="Episode playback" onError={()=>setError("Audio unavailable. Try the podcast platform.")}/>
-        <button type="button" onClick={()=>{audio.current?.pause();audio.current?.removeAttribute("src");audio.current?.load();setEpisode(null);setError("");}} className="px-3 py-2 text-xs underline">Close player</button>
-      </div>
-      {error&&<p role="status" className="text-xs text-white/75 max-w-6xl mx-auto">{error}</p>}
-    </aside>
-  </Context.Provider>
+  const close = () => {
+    const el = audio.current;
+    el?.pause();
+    el?.removeAttribute("src");
+    el?.load();
+    setEpisode(null);
+    setError("");
+  };
+  useEffect(() => { // one voice at a time: starting any audio pauses the rest
+    const only = (e: Event) => document.querySelectorAll("audio").forEach((a) => a !== e.target && a.pause());
+    document.addEventListener("play", only, true);
+    return () => document.removeEventListener("play", only, true);
+  }, []);
+  useEffect(() => {
+    document.documentElement.classList.toggle("podcast-playing", !!episode);
+    return () => document.documentElement.classList.remove("podcast-playing");
+  }, [episode]);
+
+  return (
+    <Context.Provider value={{ episode, play }}>
+      {children}
+      <aside hidden={!episode} aria-label="KimYaps audio player" className="no-print fixed inset-x-0 bottom-0 z-[60] bg-ink px-4 py-3 text-paper">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 sm:flex-row sm:items-center sm:gap-5">
+          <p className="min-w-0 flex-1 truncate"><Link href="/podcast" className="link">KimYaps</Link>: {episode?.title}</p>
+          <audio ref={audio} controls preload="none" className="h-11 w-full sm:w-80" aria-label="Episode playback" onError={() => episode && setError("That audio won't load right now. Try Apple Podcasts or Spotify.")} />
+          <button type="button" onClick={close} className="link min-h-11 self-start sm:self-auto">Close player</button>
+        </div>
+        {error && <p role="status" className="mx-auto max-w-6xl">{error}</p>}
+      </aside>
+    </Context.Provider>
+  );
 }

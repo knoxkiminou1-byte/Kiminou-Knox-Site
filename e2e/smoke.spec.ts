@@ -146,3 +146,23 @@ test("publication status and current site updates", async ({page}) => {
  test("owner portal fails closed without credentials",async({request})=>{const response=await request.get("/api/owner-profile");expect([401,503]).toContain(response.status());});
 
  for(const route of ["/search","/press/print","/admin/owner"]){test("direct entry returns 200: "+route,async({page})=>{const response=await page.goto(route);expect(response?.status()).toBe(200);await expect(page.locator("main h1")).toBeVisible();});}
+
+test("clay Kiminou changes acts, and the pixel and hold-still switches stick", async ({ page }) => {
+  await page.goto("/");
+  const figure = page.getByTestId("hero-section").locator(".kim img");
+  await expect(figure).toHaveAttribute("src", "/clay/k-wave.webp");
+  await page.getByRole("button", { name: "Next move" }).click();
+  await expect(figure).toHaveAttribute("src", "/clay/k-dribble.webp");
+  await page.getByRole("button", { name: "Pixel me" }).first().click();
+  await page.getByRole("button", { name: "Hold still" }).first().click();
+  await page.goto("/books");
+  await expect(page.locator("html")).toHaveClass(/pixel.*still|still.*pixel/);
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+});
+
+test("the KimYaps radio comes in at 97.3", async ({ page }) => {
+  await page.goto("/podcast");
+  await expect(page.getByText("Nothing but static.")).toBeVisible();
+  await page.getByRole("slider", { name: "Radio dial" }).fill("97.3");
+  await expect(page.getByText("On air:")).toBeVisible();
+});

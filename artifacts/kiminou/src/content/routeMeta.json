@@ -1,0 +1,170 @@
+{
+  "/": {
+    "title": "Kiminou Knox | Author, Poet and Athlete",
+    "description": "Kiminou Knox is a Bay Area author, poet and athlete with ten published books. Read the poems, hear the KimYaps podcast, or get in touch."
+  },
+  "/about": {
+    "title": "About Kiminou Knox | Born in Hayward, Raised in East Palo Alto",
+    "description": "Kiminou Knox was born in Hayward and raised in East Palo Alto. He writes about faith, family and Black boys growing into men."
+  },
+  "/author": {
+    "title": "Who Is Kiminou Knox? | Biography and Family History",
+    "description": "The biography of Kiminou Knox: ten books, the KimYaps podcast, high school basketball, and four generations of the Knox and McNair family."
+  },
+  "/books": {
+    "title": "Books by Kiminou Knox | Poetry and Children's Books",
+    "description": "All ten books by Kiminou Knox: eight poetry collections, including The Spirit of Solomon and Our Father?, and two children's books."
+  },
+  "/books/universe": {
+    "title": "Kiminou Knox Books by Theme | Faith, Love, Family, Boyhood",
+    "description": "Pick a Kiminou Knox book by subject: faith, wisdom, Black boyhood, love, family, or imagination for kids."
+  },
+  "/works": {
+    "title": "Kiminou Knox Bibliography | Dates, ISBNs and Editions",
+    "description": "Every Kiminou Knox book with its publication date, ISBN, edition notes and links to buy it."
+  },
+  "/speaking": {
+    "title": "Book Kiminou Knox to Speak | Schools, Teams and Youth Programs",
+    "description": "Kiminou Knox speaks to schools, teams and youth programs about discipline, faith, writing, and what silence costs Black boys."
+  },
+  "/podcast": {
+    "title": "KimYaps Podcast by Kiminou Knox | All Episodes",
+    "description": "Every KimYaps episode, with audio and transcripts. Kiminou Knox talks about literature, psychology, philosophy, faith and relationships."
+  },
+  "/contact": {
+    "title": "Contact Kiminou Knox",
+    "description": "Write to Kiminou Knox about talks, interviews, books or basketball. Messages usually get a reply within 3 to 5 business days."
+  },
+  "/now": {
+    "title": "What Kiminou Knox Is Doing Now",
+    "description": "New poems, two new books, the latest KimYaps episode and what else Kiminou Knox is working on."
+  },
+  "/press": {
+    "title": "Kiminou Knox Press Kit | Bio, Photos and Published Poems",
+    "description": "Bio, downloadable photos, published poems and forthcoming work by Kiminou Knox, for journalists, editors and event programs."
+  },
+  "/media": {
+    "title": "Photos of Kiminou Knox | Headshots, Basketball and Events",
+    "description": "Headshots, basketball and football photos, event photos and book covers of Kiminou Knox, free to download for press use."
+  },
+  "/sports": {
+    "title": "Kiminou Knox Basketball | 6'7\" Forward and Center",
+    "description": "Kiminou Knox is a 6'7\" forward and center from Ygnacio Valley High School, class of 2025. See his high school career, honors and photos."
+  },
+  "/sports/recruiting": {
+    "title": "Recruit Kiminou Knox | Measurements, Film and Profiles",
+    "description": "For coaches: Kiminou Knox's height, weight and position, his NCSA, MaxPreps and Prep Hoops profiles, and how to ask for game film."
+  },
+  "/blog": {
+    "title": "Essays by Kiminou Knox | Faith, Love, Basketball and Boyhood",
+    "description": "Essays by Kiminou Knox on faith, love, basketball and growing up Black, here and on Medium."
+  },
+  "/reading-list": {
+    "title": "Kiminou Knox's Reading List | Books He Recommends",
+    "description": "Books Kiminou Knox recommends on wisdom, discipline, Black literature and writing, with a note on why each one matters to him."
+  },
+  "/legacy": {
+    "title": "Kiminou Knox Timeline | Books, Basketball and Milestones",
+    "description": "A dated timeline of Kiminou Knox's books, basketball honors, high school graduation and published poems, from 2022 to now."
+  },
+  "/start-here": {
+    "title": "New to Kiminou Knox? Start Here",
+    "description": "Came for the poems, the podcast, the basketball or a talk? Here is where to go first on Kiminou Knox's site."
+  },
+  "/poetry": {
+    "title": "Poetry by Kiminou Knox | Poems on Faith, Love and Boyhood",
+    "description": "Read poems and lines by Kiminou Knox on faith, love, discipline, healing and Black boyhood, with links to the books they come from."
+  },
+  "/poetry/faith": {
+    "title": "Faith Poems by Kiminou Knox | Prayer, Doubt and Silence",
+    "description": "Faith poems by Kiminou Knox from Our Father?, about praying, doubting and waiting on a God who goes quiet."
+  },
+  "/poetry/discipline": {
+    "title": "Poems on Discipline by Kiminou Knox | Basketball and Writing",
+    "description": "Lines by Kiminou Knox on discipline, choices, basketball and writing, from The Spirit of Solomon and the essays."
+  },
+  "/poetry/healing": {
+    "title": "Healing Poems by Kiminou Knox | Boys Raised in Silence",
+    "description": "Healing poems by Kiminou Knox from Boys Raised in Silence, for boys and men learning to say what hurts."
+  },
+  "/poetry/love": {
+    "title": "Love Poems by Kiminou Knox | Hopeless Romantic",
+    "description": "Love poems by Kiminou Knox from Hopeless Romantic, about longing, heartbreak and learning to let go."
+  },
+  "/quotes": {
+    "title": "Kiminou Knox Quotes | Lines From the Books and Essays",
+    "description": "Short quotes by Kiminou Knox on purpose, faith and discipline, each linked to the book or essay it comes from."
+  },
+  "/quotes/faith-and-purpose": {
+    "title": "Faith and Purpose Quotes by Kiminou Knox",
+    "description": "Quotes about faith, prayer and purpose by Kiminou Knox, from Our Father? and Poems from a Black Boy."
+  },
+  "/quotes/discipline-and-excellence": {
+    "title": "Discipline Quotes by Kiminou Knox | Sport and Writing",
+    "description": "Quotes about discipline and choices by Kiminou Knox, from an essay on basketball and writing and The Spirit of Solomon."
+  },
+  "/books/spirit-solomon": {
+    "title": "The Spirit of Solomon by Kiminou Knox | Poetry Book",
+    "description": "The Spirit of Solomon, a poetry book by Kiminou Knox (2025). A confession in verse tracing the rise and fall of a man who believed he could have it all without paying the price."
+  },
+  "/books/our-father": {
+    "title": "Our Father? by Kiminou Knox | Poetry Book",
+    "description": "Our Father?, a poetry book by Kiminou Knox (2025). Poems about praying, doubting, and not hearing anything back."
+  },
+  "/books/poems-black-boy": {
+    "title": "Poems from a Black Boy by Kiminou Knox | Poetry Book",
+    "description": "Poems from a Black Boy, a poetry book by Kiminou Knox (2025). Poems about belonging, history and growing up Black. Also published in paperback as Black Boy Poems."
+  },
+  "/books/my-father": {
+    "title": "My Father by Kiminou Knox | Poetry Book",
+    "description": "My Father, a poetry book by Kiminou Knox (2026). Contemporary Christian poetry about fatherhood, depression, work, prayer, the Black Church, religious trauma, grace, and the way a struggling…"
+  },
+  "/books/hopeless-romantic": {
+    "title": "Hopeless Romantic by Kiminou Knox | Poetry Book",
+    "description": "Hopeless Romantic, a poetry book by Kiminou Knox (2025). Love poems about longing, closure, and staying tender after it hurts."
+  },
+  "/books/boys-raised-in-silence": {
+    "title": "Boys Raised in Silence by Kiminou Knox | Poetry Book",
+    "description": "Boys Raised in Silence, a poetry book by Kiminou Knox (2025). Poems about what silence costs young Black men, and what it takes to speak up."
+  },
+  "/books/adventures-kiminou-chua": {
+    "title": "The Adventures of Kiminou the Great and Chua the Wise | Kiminou Knox",
+    "description": "The Adventures of Kiminou the Great and Chua the Wise, a children's book by Kiminou Knox (2025). Two friends set out on an adventure and learn that courage and wisdom work best together."
+  },
+  "/books/world-of-imagination": {
+    "title": "Kiminou's World of Imagination: The Basics | Kiminou Knox",
+    "description": "Kiminou's World of Imagination: The Basics, a children's book by Kiminou Knox (2026). A children's book about imagination, play, and believing in what you can build."
+  },
+  "/books/why-did-you-ghost-me": {
+    "title": "Why Did You Ghost Me? by Kiminou Knox | Poetry Book",
+    "description": "Why Did You Ghost Me?, a poetry book by Kiminou Knox (2026). Poems about being ghosted: the questions nobody answers, the heartbreak, and rebuilding."
+  },
+  "/books/7-16-74-an-ode-to-rashida": {
+    "title": "7.16.74: An Ode to Rashida by Kiminou Knox | Poetry Book",
+    "description": "7.16.74: An Ode to Rashida, a poetry book by Kiminou Knox (2026). A full-length book of poems for Kiminou's mother, Rashida Knox."
+  },
+  "/blog/the-lie-i-was-told-about-discipline": {
+    "title": "The Lie I Was Told About Discipline | Kiminou Knox",
+    "description": "Discipline is not about wanting to. Discipline is about doing it anyway when the return is not visible yet."
+  },
+  "/blog/on-love-that-doesnt-perform": {
+    "title": "On Love That Does Not Perform | Kiminou Knox",
+    "description": "I keep writing about love because I keep trying to understand it as practice, not performance."
+  },
+  "/blog/ten-books-before-twenty-why-i-couldnt-stop": {
+    "title": "Ten Books Before Twenty: Why I Could Not Stop | Kiminou Knox",
+    "description": "I reached ten published books before twenty. The real answer is that I could not stop."
+  },
+  "/blog/what-i-mean-when-i-write-about-faith": {
+    "title": "What I Mean When I Write About Faith | Kiminou Knox",
+    "description": "Faith in my work is not decoration. It is the wound I keep returning to because it has not resolved."
+  },
+  "/blog/the-court-and-the-page-are-the-same-discipline": {
+    "title": "The Court and the Page Are the Same Discipline | Kiminou Knox",
+    "description": "People ask how I balance basketball and writing. I do not. They have never been separate."
+  },
+  "/blog/what-black-boys-are-not-allowed-to-feel": {
+    "title": "What Black Boys Are Not Allowed to Feel | Kiminou Knox",
+    "description": "There is a performance tax placed on Black boys before they ever learn to speak. This is me refusing to keep paying it."
+  }
+}

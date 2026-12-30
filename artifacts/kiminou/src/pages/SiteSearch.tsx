@@ -1,26 +1,59 @@
-import { useEffect,useState } from "react";
-import { Helmet } from "react-helmet-async";
+import { useState } from "react";
 import { Link } from "wouter";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
 import { FAMILY_PEOPLE } from "@/components/FamilyDirectory";
-import { PUBLISHED_PUBLICATIONS,FORTHCOMING_PUBLICATIONS,RECENT_ACCEPTANCES } from "@/content/authorProfile";
-import blog from "@/content/blogData.json";
-type RecordItem={title:string;kind:string;detail:string;href:string};
-const pages:RecordItem[]=[
- {title:"Biography",kind:"Pages",detail:"Author, athlete, official biography",href:"/author"},
- {title:"Athletics & recruiting",kind:"Pages",detail:"Measurements, high school career, contact for coaches",href:"/sports/recruiting"},
- {title:"Family archive",kind:"Pages",detail:"Knox–McNair family history",href:"/author#lineage"},
- {title:"KimYaps",kind:"Pages",detail:"Podcast episodes and transcripts",href:"/podcast"},
- {title:"Press kit",kind:"Pages",detail:"Press, published and forthcoming work",href:"/press"},
- {title:"Contact",kind:"Pages",detail:"Speaking, publishing, athletic and media inquiries",href:"/contact"},
- {title:"Current updates",kind:"Pages",detail:"Latest accomplishments",href:"/now"}
+import { Page, PageHead } from "@/components/clay/kit";
+import { FORTHCOMING_PUBLICATIONS, PUBLISHED_PUBLICATIONS, RECENT_ACCEPTANCES } from "@/content/authorProfile";
+import { publishedBlogPosts } from "@/content/blogContent";
+import { SAMPLE_POEMS } from "@/content/samples";
+import { BOOKS, bookById } from "@/lib/books";
+import { EPISODES } from "@/lib/episodes";
+import { formatDate } from "@/lib/format";
+import { useQueryParam } from "@/lib/useQueryParam";
+
+type Item = { title: string; kind: string; detail: string; href: string };
+const q = encodeURIComponent;
+const ITEMS: Item[] = [
+  ...[
+    ["Bio", "Who I am, plus a short bio to reprint", "/author"], ["Recruiting", "Measurements, career and contact for coaches", "/sports/recruiting"],
+    ["Family archive", "Knox and McNair family history", "/author#lineage"], ["KimYaps", "Podcast episodes and transcripts", "/podcast"],
+    ["Press", "Bio, photos, published and forthcoming work", "/press"], ["Speaking", "Talks for schools and teams", "/speaking"],
+    ["Contact", "Write to me", "/contact"], ["Reading list", "Books I recommend", "/reading-list"], ["Now", "What I'm doing these days", "/now"],
+  ].map(([title, detail, href]) => ({ title, detail, href, kind: "Pages" })),
+  ...BOOKS.map((b) => ({ title: b.title, kind: "Books", detail: `${b.description} ${b.themes.join(", ")}`, href: `/books/${b.id}` })),
+  ...Object.entries(SAMPLE_POEMS).flatMap(([id, poems]) => poems.map((p) => ({ title: p.title, kind: "Poems", detail: `From ${bookById(id)?.title}`, href: `/books/${id}#poems` }))),
+  ...PUBLISHED_PUBLICATIONS.map((p) => ({ title: p.title, kind: "Publications", detail: `${p.type}, ${p.venue}, ${formatDate(p.date)}`, href: `/press?q=${q(p.title)}#literary-archive` })),
+  ...FORTHCOMING_PUBLICATIONS.map((p) => ({ title: p.title, kind: "Publications", detail: `Forthcoming in ${p.venue}`, href: `/press?q=${q(p.title)}#forthcoming` })),
+  ...RECENT_ACCEPTANCES.flatMap((g) => g.titles.map((t) => ({ title: t, kind: "Publications", detail: `Forthcoming in ${g.venue}, accepted ${g.acceptedOn}`, href: `/press?q=${q(t)}#forthcoming` }))),
+  ...publishedBlogPosts.map((p) => ({ title: p.title, kind: "Essays", detail: p.excerpt ?? "", href: `/blog/${p.slug}` })),
+  ...EPISODES.map((e) => ({ title: e.title, kind: "Episodes", detail: e.description, href: `/podcast?q=${q(e.title)}#episodes-heading` })),
+  ...FAMILY_PEOPLE.map((p) => ({ title: p.name, kind: "Family", detail: `${p.relation}. ${p.note}`, href: `/author?relative=${q(p.name)}#family-directory` })),
 ];
-const baseline:RecordItem[]=[...pages,...FAMILY_PEOPLE.map(p=>({title:p.name,kind:"Family",detail:p.relation+" · "+p.note,href:"/author?relative="+encodeURIComponent(p.name)+"#family-directory"})),...PUBLISHED_PUBLICATIONS.map(p=>({title:p.title,kind:"Publications",detail:p.venue+" · "+p.type+" · "+p.date,href:"/press?q="+encodeURIComponent(p.title)+"#literary-archive"})),...FORTHCOMING_PUBLICATIONS.map(p=>({title:p.title,kind:"Publications",detail:p.venue+" · Forthcoming",href:"/press?q="+encodeURIComponent(p.title)+"#forthcoming"})),...RECENT_ACCEPTANCES.flatMap(g=>g.titles.map(t=>({title:t,kind:"Publications",detail:g.venue+" · Accepted "+g.acceptedOn,href:"/press?q="+encodeURIComponent(t)+"#forthcoming"}))),...((blog as unknown as {posts?:{title:string;slug:string;excerpt?:string;isPublished?:boolean}[]}).posts??[]).filter(p=>p.isPublished===true).map(p=>({title:p.title,kind:"Essays",detail:p.excerpt??"",href:"/blog/"+encodeURIComponent(p.slug)}))];
-export default function SiteSearch(){
- const [query,setQuery]=useState(()=>new URLSearchParams(window.location.search).get("q")??"");
- const [kind,setKind]=useState("All");const [dynamic,setDynamic]=useState<RecordItem[]>([]);const [partial,setPartial]=useState(false);
- useEffect(()=>{let alive=true;Promise.allSettled([fetch("/books.json").then(r=>{if(!r.ok)throw Error();return r.json()}),fetch("/podcast-episodes.json").then(r=>{if(!r.ok)throw Error();return r.json()})]).then(([books,episodes])=>{if(!alive)return;const items:RecordItem[]=[];if(books.status==="fulfilled"&&Array.isArray(books.value)){for(const b of books.value){if(typeof b?.id==="string"&&typeof b.title==="string"){items.push({title:b.title,kind:"Books",detail:[b.description,...(Array.isArray(b.themes)?b.themes:[])].join(" "),href:"/books/"+encodeURIComponent(b.id)});for(const p of Array.isArray(b.samplePoems)?b.samplePoems:[]){if(typeof p?.title==="string")items.push({title:p.title,kind:"Poem samples",detail:b.title,href:"/books/"+encodeURIComponent(b.id)});}}}}else setPartial(true);if(episodes.status==="fulfilled"&&Array.isArray(episodes.value?.episodes)){for(const e of episodes.value.episodes){if(typeof e.title==="string")items.push({title:e.title,kind:"Episodes",detail:e.description??"",href:"/podcast?q="+encodeURIComponent(e.title)+"#episodes-heading"});}}else setPartial(true);setDynamic(items);});return()=>{alive=false}},[]);
- const words=query.trim().toLowerCase().split(/\s+/).filter(Boolean);const results=[...baseline,...dynamic].filter(p=>(kind==="All"||kind===p.kind)&&words.every(w=>(p.title+" "+p.detail).toLowerCase().includes(w)));
- return <><Helmet><title>Search | Kiminou Knox</title><meta name="robots" content="noindex,follow"/></Helmet><Header/><main id="main-content" className="min-h-screen bg-black text-white pt-32 pb-20 px-6"><div className="max-w-4xl mx-auto"><h1 className="font-serif text-5xl mb-6">Search the site</h1><label className="block text-sm text-white/80">Search books, poems, family, essays and episodes<input type="search" value={query} onChange={e=>setQuery(e.target.value)} className="mt-3 block w-full border border-white/30 bg-black p-4 text-lg" placeholder="Enter a title, name or topic"/></label><label className="block mt-5 text-sm">Category<select className="block mt-2 bg-black border border-white/30 p-3" value={kind} onChange={e=>setKind(e.target.value)}>{["All","Pages","Books","Poem samples","Family","Publications","Essays","Episodes"].map(k=><option key={k}>{k}</option>)}</select></label><p aria-live="polite" className="my-6 text-white/70">{results.length} results{partial?" · Some live catalog data is unavailable.":""}</p><div className="space-y-4">{results.slice(0,100).map((p,i)=><article key={p.kind+"-"+p.title+"-"+i} className="border border-white/15 p-5"><p className="text-xs text-amber-300 uppercase tracking-widest">{p.kind}</p><a href={p.href} className="block font-serif text-xl text-white mt-2 underline-offset-4 hover:underline">{p.title}</a><p className="mt-2 text-sm text-white/70 line-clamp-3">{p.detail}</p></article>)}</div>{!results.length&&<p>No matches. Try fewer words or another category.</p>}{results.length>100&&<p className="mt-5">Showing first 100 matches. Narrow your search.</p>}<Link href="/" className="inline-block mt-8 text-amber-300 underline">Return home</Link></div></main><Footer/></>
+const KINDS = ["Everything", ...new Set(ITEMS.map((item) => item.kind))];
+
+export default function SiteSearch() {
+  const [query, setQuery] = useQueryParam("q");
+  const [kind, setKind] = useState("Everything");
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const results = ITEMS.filter((p) => (kind === "Everything" || p.kind === kind) && words.every((w) => `${p.title} ${p.detail}`.toLowerCase().includes(w)));
+  return (
+    <Page>
+      <PageHead title="Search" />
+      <div className="wrap max-w-4xl pb-20">
+        <div className="flex flex-wrap items-end gap-5">
+          <label className="field grow">Find a book, poem, person, essay or episode<input type="search" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
+          <label className="field">In<select value={kind} onChange={(e) => setKind(e.target.value)}>{KINDS.map((k) => <option key={k}>{k}</option>)}</select></label>
+        </div>
+        <p aria-live="polite" className="soft mt-5">{results.length} {results.length === 1 ? "result" : "results"}</p>
+        <ul className="mt-6 space-y-6">
+          {results.map((p) => (
+            <li key={p.kind + p.title + p.href}>
+              <h2 className="!text-xl"><Link href={p.href} className="underline">{p.title}</Link></h2>
+              <p className="line-clamp-2">{p.detail}</p>
+            </li>
+          ))}
+        </ul>
+        {!results.length && <p>Nothing found. Try one word, or search everything.</p>}
+      </div>
+    </Page>
+  );
 }

@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Helmet } from "react-helmet-async";
 import { Link } from "wouter";
 type Profile={shortBio:string;searchDescription:string;lastUpdated:string;athletics:{height:string;weightLbs:number;position:string;highSchool:string;graduationYear:number;weightSource:string};publications:unknown[];recentAcceptances:unknown[];[key:string]:unknown};
 const modules=[["Biography","shortBio"],["SEO description","searchDescription"],["Athletic profile","athletics"],["Published & featured records","publications"],["Recent acceptances","recentAcceptances"]] as const;
@@ -10,5 +9,30 @@ export default function OwnerPortal(){
  const choose=(m:typeof modules[number][1])=>{if(!profile)return;setModule(m);setDraft(typeof profile[m]==="string"?String(profile[m]):JSON.stringify(profile[m],null,2));};
  const stage=()=>{if(!profile)return null;const value=module==="shortBio"||module==="searchDescription"?draft:JSON.parse(draft);return {...profile,[module]:value};};
  const save=async()=>{setBusy(true);setStatus("");try{const next=stage();if(!next)return;const result=await request("POST",{sha,profile:next});setProfile(result.profile);setSha(result.sha);setStatus("Saved to GitHub. Production changes require a successful deployment.");}catch(e){setStatus(e instanceof Error?e.message:"Save failed");}finally{setBusy(false)}};
- return <><Helmet><title>Owner portal | Kiminou Knox</title><meta name="robots" content="noindex,nofollow"/></Helmet><main id="main-content" className="bg-black min-h-screen text-white px-6 py-16"><div className="max-w-5xl mx-auto"><p className="text-xs tracking-widest uppercase text-amber-300">Private administration</p><h1 className="font-serif text-4xl sm:text-6xl mt-4 mb-8">Owner portal</h1>{!profile?<form onSubmit={e=>{e.preventDefault();void load()}} className="max-w-md space-y-4"><label className="block text-sm">Owner access key<input type="password" autoComplete="current-password" value={secret} onChange={e=>setSecret(e.target.value)} required className="mt-2 block w-full bg-black border border-white/30 p-3"/></label><button disabled={busy} className="border border-amber-400/50 px-5 py-3 text-amber-200">{busy?"Checking…":"Sign in"}</button><p className="text-sm text-white/70">Access requires server configuration. The key is kept in this tab's memory only.</p></form>:<><div className="flex flex-wrap justify-between gap-3 mb-6"><p className="text-sm text-white/75">Editing the version-controlled public profile.</p><button onClick={()=>{setSecret("");setProfile(null);setSha("");setDraft("");setStatus("")}} className="underline">Sign out</button></div><div className="grid md:grid-cols-[240px_1fr] gap-6"><nav aria-label="Owner modules" className="space-y-2">{modules.map(([name,key])=><button key={key} onClick={()=>choose(key)} aria-pressed={module===key} className={"block w-full text-left border p-3 "+(module===key?"border-amber-400 text-amber-200":"border-white/20")}>{name}</button>)}</nav><section><h2 className="font-serif text-2xl mb-3">{modules.find(m=>m[1]===module)?.[0]}</h2><label className="block text-sm">Edit record<textarea value={draft} onChange={e=>setDraft(e.target.value)} rows={module==="shortBio"||module==="searchDescription"?6:16} className="block w-full mt-2 bg-neutral-950 border border-white/25 p-4 text-sm"/></label><p className="text-sm text-white/65 mt-3">Saving creates a GitHub commit with validation and conflict protection. A successful commit is separate from production deployment.</p><button disabled={busy} onClick={()=>void save()} className="mt-4 bg-amber-300 text-black px-5 py-3 font-medium">{busy?"Saving…":"Save record to GitHub"}</button><button onClick={()=>choose(module)} className="ml-4 underline">Discard edits</button></section></div><section className="mt-12 border-t border-white/15 pt-6"><h2 className="font-serif text-2xl mb-3">Other content</h2><p className="text-sm text-white/70">Book editions, family history, media assets, podcast feed and articles remain maintained through their source files and publishing platforms. Editing those modules is not enabled here.</p></section></>}{status&&<p role="status" className="mt-5 border border-white/20 p-4 text-sm">{status}</p>}<Link href="/" className="inline-block mt-10 underline text-amber-300">Return to website</Link></div></main></>
+ return (
+  <main id="main-content" className="wrap section">
+    <h1>Owner portal</h1>
+    {!profile ? (
+      <form onSubmit={(e) => { e.preventDefault(); void load(); }} className="mt-8 grid max-w-md gap-5">
+        <label className="field">Owner access key<input type="password" autoComplete="current-password" value={secret} onChange={(e) => setSecret(e.target.value)} required /></label>
+        <div className="pl-2"><button type="submit" disabled={busy} className="btn">{busy ? "Checking" : "Sign in"}</button></div>
+        <p>This only works once the server has a key set up. Your key stays in this tab and is never saved.</p>
+      </form>
+    ) : (
+      <>
+        <p className="mt-6">You're editing the public profile. <button type="button" className="link" onClick={() => { setSecret(""); setProfile(null); setSha(""); setDraft(""); setStatus(""); }}>Sign out</button></p>
+        <div className="mt-8 grid gap-10 md:grid-cols-[15rem_1fr]">
+          <nav aria-label="Owner modules" className="flex flex-col items-start gap-1">{modules.map(([name, key]) => <button key={key} type="button" onClick={() => choose(key)} aria-pressed={module === key} className={`min-h-11 text-left ${module === key ? "link" : ""}`}>{name}</button>)}</nav>
+          <section>
+            <label className="field">{modules.find((m) => m[1] === module)?.[0]}<textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={module === "shortBio" || module === "searchDescription" ? 6 : 16} /></label>
+            <p className="mt-3">Saving commits the change to GitHub. It shows on the site after the next successful deployment.</p>
+            <div className="mt-6 flex flex-wrap items-center gap-6 pl-2"><button type="button" disabled={busy} onClick={() => void save()} className="btn">{busy ? "Saving" : "Save to GitHub"}</button><button type="button" onClick={() => choose(module)} className="link">Discard edits</button></div>
+          </section>
+        </div>
+      </>
+    )}
+    {status && <p role="status" className="mt-6 font-semibold">{status}</p>}
+    <p className="mt-12"><Link href="/" className="link">Back to the site</Link></p>
+  </main>
+ );
 }

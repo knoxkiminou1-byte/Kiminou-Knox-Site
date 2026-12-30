@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import assert from "node:assert/strict";
+import { pathToFileURL } from "node:url";
 
 const repoRoot = process.cwd();
 const distRoot = path.join(repoRoot, "artifacts", "kiminou", "dist", "public");
@@ -17,12 +18,12 @@ if (!fs.existsSync(routeManifestPath)) {
 
 const template = fs.readFileSync(templatePath, "utf8");
 const manifest = JSON.parse(fs.readFileSync(routeManifestPath, "utf8"));
-const authorProfile = JSON.parse(fs.readFileSync(path.join(repoRoot, "artifacts/kiminou/src/content/author-profile.json"), "utf8"));
+const { render } = await import(pathToFileURL(path.join(repoRoot, "artifacts/kiminou/dist/server/entry-server.js")).href);
+// Which script and font files each page needs, so the browser can fetch them at once.
+const viteManifestPath = path.join(distRoot, ".vite/manifest.json");
+const viteManifest = JSON.parse(fs.readFileSync(viteManifestPath, "utf8"));
 const routeMap = new Map(manifest.routes.map(r => [r.loc, r]));
 assert.equal(routeMap.size, manifest.routes.length, "Duplicate SEO routes");
-const routeLink = r => `<li><a href="${escapeAttr(r.loc)}">${escapeHtml(r.sections?.[0]?.heading || r.title)}</a><p>${escapeHtml(r.description)}</p></li>`;
-const publicPublications = (authorProfile.publications || []).filter(p => p.url && /^https:\/\//.test(p.url) && !/forthcoming|accepted/i.test(p.type || ""));
-
 function escapeHtml(value) {
   return String(value ?? "")
     .replaceAll("&", "&amp;")
@@ -47,13 +48,10 @@ function stripManagedHead(head) {
     /<title[\s>]/i,
     /<meta\s+name=["']description["']/i,
     /<meta\s+name=["']robots["']/i,
-    /<meta\s+name=["']theme-color["']/i,
     /<meta\s+(?:property|name)=["']og:/i,
     /<meta\s+property=["']article:/i,
     /<meta\s+(?:property|name)=["']twitter:/i,
     /<link\s+rel=["']canonical["']/i,
-    /<link\s+rel=["']alternate["']/i,
-    /<link\s+rel=["']manifest["']/i,
   ];
 
   return head
@@ -63,165 +61,116 @@ function stripManagedHead(head) {
     .trimEnd();
 }
 
+const PERSON_ID = `${manifest.site.url}/#person`;
+
 function pageSchemas(route) {
   const personSchema = {
     "@context": "https://schema.org",
     "@type": "Person",
-    "@id": `${manifest.site.url}/#person`,
+    "@id": PERSON_ID,
     name: manifest.site.name,
-    alternateName: "Kiminou",
-    url: manifest.site.url,
-    image:
-      manifest.site.personImageObject ||
-      manifest.site.personImage ||
-      `${manifest.site.url}/photos/kiminou-knox/kiminou-knox-official-author-headshot-2026.jpg`,
-    jobTitle: ["Author", "Poet", "Podcast host"],
-    affiliation: { "@type": "Organization", "@id": "https://www.aafcbuilders.org/#organization", name: "Artists and Athletes for Change", url: "https://www.aafcbuilders.org/" },
+    url: `${manifest.site.url}/`,
+    image: manifest.site.personImageObject,
     description: manifest.site.description,
+    jobTitle: ["Author", "Poet", "Podcast host"],
+    birthPlace: { "@type": "Place", name: "Hayward, California" },
+    alumniOf: { "@type": "HighSchool", name: "Ygnacio Valley High School" },
+    affiliation: { "@type": "Organization", "@id": "https://www.aafcbuilders.org/#organization", name: "Artists and Athletes for Change", url: "https://www.aafcbuilders.org/" },
     sameAs: manifest.site.sameAs,
   };
-
   const websiteSchema = {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": `${manifest.site.url}/#website`,
-    url: manifest.site.url,
+    url: `${manifest.site.url}/`,
     name: manifest.site.name,
     description: manifest.site.description,
-    inLanguage: "en",
-    publisher: { "@id": `${manifest.site.url}/#person` },
+    inLanguage: "en-US",
+    publisher: { "@id": PERSON_ID },
   };
+  const parent = routeMap.get(route.loc.slice(0, route.loc.lastIndexOf("/")));
+  const trail = [routeMap.get("/"), parent, route].filter(Boolean);
+  const crumbs = route.loc === "/" ? [] : [{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: trail.map((r, i) => ({ "@type": "ListItem", position: i + 1, name: r.name, item: r.url })),
+  }];
+  return [personSchema, websiteSchema, ...route.schemas, ...crumbs];
+}
 
-  const schemas = (route.schemas || []).map(schema => schema["@type"] === "ProfilePage" ? { ...schema, mainEntity: { "@id": `${manifest.site.url}/#person` } } : schema);
-  const segments = route.loc.split("/").filter(Boolean);
-  const parent = segments.length > 1 ? manifest.routes.find(r => r.loc === "/" + segments.slice(0, -1).join("/")) : undefined;
-  const crumbs = route.loc === "/" ? [] : [{ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: manifest.site.url + "/" }, ...(parent ? [{ "@type": "ListItem", position: 2, name: parent.sections?.[0]?.heading || parent.title, item: parent.url }] : []), { "@type": "ListItem", position: parent ? 3 : 2, name: route.sections?.[0]?.heading || route.title, item: route.url }] }];
-  return [personSchema, websiteSchema, ...schemas, ...crumbs];
+const PAGE_FILES = [
+  [/^\/$/, "home"], [/^\/about$/, "About"], [/^\/works$/, "Works"], [/^\/speaking$/, "Speaking"], [/^\/contact$/, "Contact"], [/^\/now$/, "Now"],
+  [/^\/search$/, "SiteSearch"], [/^\/press\/print$/, "PrintPressKit"], [/^\/press$/, "Press"], [/^\/media$/, "MediaGallery"], [/^\/sports$/, "Sports"],
+  [/^\/sports\/recruiting$/, "Recruiting"], [/^\/books$/, "Books"], [/^\/books\/universe$/, "BookUniverse"], [/^\/books\//, "BookDetail"], [/^\/author$/, "Author"],
+  [/^\/legacy$/, "LegacyTimeline"], [/^\/blog$/, "Blog"], [/^\/blog\//, "BlogPost"], [/^\/reading-list$/, "ReadingList"], [/^\/podcast$/, "Podcast"],
+  [/^\/start-here$/, "StartHere"], [/^\/(poetry|quotes)/, "SeoLibraryPage"],
+];
+
+function preloads(loc) {
+  const page = PAGE_FILES.find(([pattern]) => pattern.test(loc))?.[1];
+  const scripts = new Set();
+  const visit = (key) => {
+    const entry = viteManifest[key];
+    if (!entry || entry.isEntry || scripts.has(entry.file)) return;
+    scripts.add(entry.file);
+    (entry.imports || []).forEach(visit);
+  };
+  if (page) visit(`src/pages/${page}.tsx`);
+  const fonts = Object.values(viteManifest).map((entry) => entry.file).concat(fs.readdirSync(path.join(distRoot, "assets")).map((file) => `assets/${file}`))
+    .filter((file, i, all) => /(caprasimo-latin-400-normal|schibsted-grotesk-latin-wght-normal).*\.woff2$/.test(file) && all.indexOf(file) === i);
+  assert(!page || scripts.size, `No page chunk found for ${loc}`);
+  const lettering = loc === "/" ? ["name-640.webp\" media=\"(max-width: 639px)", "name.webp\" media=\"(min-width: 640px)", "k-wave.webp", "set-street-1100.webp\" media=\"(max-width: 1023px)", "set-street.webp\" media=\"(min-width: 1024px)"] : [];
+  lettering.push("letters.webp");
+  return [
+    ...lettering.map((file) => `    <link rel="preload" as="image" href="/clay/${file}" fetchpriority="high">`),
+    ...fonts.map((file) => `    <link rel="preload" as="font" type="font/woff2" href="/${file}" crossorigin>`),
+    ...[...scripts].map((file) => `    <link rel="modulepreload" href="/${file}">`),
+  ].join("\n");
 }
 
 function renderHead(route) {
-
-  const canonical = route.url;
-  const image = route.ogImage || route.image || manifest.site.image;
-  const imageWidth = route.ogImage ? route.ogImageWidth : route.imageWidth;
-  const imageHeight = route.ogImage ? route.ogImageHeight : route.imageHeight;
-  const imageType = /\.png(?:$|\?)/i.test(image) ? "image/png" : /\.jpe?g(?:$|\?)/i.test(image) ? "image/jpeg" : /\.webp(?:$|\?)/i.test(image) ? "image/webp" : /\.svg(?:$|\?)/i.test(image) ? "image/svg+xml" : undefined;
-  const ogType = route.loc.startsWith("/blog/") ? "article" : route.loc.startsWith("/books/") && route.loc !== "/books/universe" ? "book" : "website";
-  const article = (route.schemas || []).find(s => s["@type"] === "BlogPosting");
-
-  return `    <title data-seo-static>${escapeHtml(route.title)}</title>
-    <meta data-seo-static name="description" content="${escapeAttr(route.description)}">
-    <meta data-seo-static name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
-    <meta data-seo-static name="theme-color" content="#090705">
-    <link data-seo-static rel="canonical" href="${escapeAttr(canonical)}">
-    <link data-seo-static rel="alternate" type="application/rss+xml" title="Kiminou Knox Journal RSS" href="${manifest.site.url}/rss.xml">
-    <link data-seo-static rel="alternate" type="application/atom+xml" title="Kiminou Knox Journal Atom" href="${manifest.site.url}/feed.xml">
-    <link data-seo-static rel="manifest" href="/manifest.webmanifest">
-    <meta data-seo-static property="og:site_name" content="${escapeAttr(manifest.site.name)}">
-    <meta data-seo-static property="og:locale" content="en_US">
-    <meta data-seo-static property="og:type" content="${ogType}">
-    ${article?.datePublished ? `<meta data-seo-static property="article:published_time" content="${escapeAttr(article.datePublished)}">` : ""}
-    ${article?.dateModified ? `<meta data-seo-static property="article:modified_time" content="${escapeAttr(article.dateModified)}">` : ""}
-    <meta data-seo-static property="og:url" content="${escapeAttr(canonical)}">
-    <meta data-seo-static property="og:title" content="${escapeAttr(route.title)}">
-    <meta data-seo-static property="og:description" content="${escapeAttr(route.description)}">
-    <meta data-seo-static property="og:image" content="${escapeAttr(image)}">
-    <meta data-seo-static property="og:image:secure_url" content="${escapeAttr(image)}">
-    ${article ? `<meta data-seo-static property="article:author" content="${manifest.site.url}/author">` : ""}
-    ${imageType ? `<meta data-seo-static property="og:image:type" content="${escapeAttr(imageType)}">` : ""}
-    ${imageWidth ? `<meta data-seo-static property="og:image:width" content="${escapeAttr(imageWidth)}">` : ""}
-    ${imageHeight ? `<meta data-seo-static property="og:image:height" content="${escapeAttr(imageHeight)}">` : ""}
-    <meta data-seo-static property="og:image:alt" content="${escapeAttr(route.imageAlt || route.title)}">
-    <meta data-seo-static name="twitter:site" content="@KnoxKiminou">
-    <meta data-seo-static name="twitter:card" content="summary_large_image">
-    <meta data-seo-static name="twitter:url" content="${escapeAttr(canonical)}">
-    <meta data-seo-static name="twitter:title" content="${escapeAttr(route.title)}">
-    <meta data-seo-static name="twitter:description" content="${escapeAttr(route.description)}">
-    <meta data-seo-static name="twitter:image" content="${escapeAttr(image)}">
-    ${route.imageAlt ? `<meta data-seo-static name="twitter:image:alt" content="${escapeAttr(route.imageAlt)}">` : ""}
-    <style data-seo-static>
-      .seo-prerender{min-height:100vh;background:#050505;color:#f6f0df;font-family:Inter,system-ui,sans-serif;padding:40px 24px}
-      .seo-prerender a{color:#f5c542}.seo-prerender__wrap{max-width:920px;margin:0 auto}
-      .seo-prerender h1{font-family:"Cormorant Garamond",serif;font-size:clamp(42px,8vw,92px);font-weight:400;line-height:.95;margin:48px 0 24px}
-      .seo-prerender h2{font-family:"Cormorant Garamond",serif;font-size:32px;font-weight:400;margin:36px 0 10px}
-      .seo-prerender p{font-size:18px;line-height:1.75;color:rgba(246,240,223,.78)}
-      .seo-prerender nav{display:flex;flex-wrap:wrap;gap:16px;text-transform:uppercase;letter-spacing:.16em;font-size:12px}
-    </style>
-${pageSchemas(route)
-  .map((schema) => `    <script data-seo-static type="application/ld+json">${safeJson(schema)}</script>`)
-  .join("\n")}`;
+  const ogType = route.loc.startsWith("/blog/") ? "article" : route.loc.startsWith("/books/") && route.loc !== "/books/universe" ? "book" : ["/", "/author"].includes(route.loc) ? "profile" : "website";
+  const article = route.schemas.find((schema) => schema["@type"] === "BlogPosting");
+  const meta = (attribute, name, content) => (content ? `    <meta ${attribute}="${name}" content="${escapeAttr(content)}">` : "");
+  return [
+    `    <title>${escapeHtml(route.title)}</title>`,
+    meta("name", "description", route.description),
+    meta("name", "robots", "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"),
+    `    <link rel="canonical" href="${escapeAttr(route.url)}">`,
+    meta("property", "og:site_name", manifest.site.name),
+    meta("property", "og:locale", "en_US"),
+    meta("property", "og:type", ogType),
+    meta("property", "article:published_time", article?.datePublished),
+    meta("property", "article:modified_time", article?.dateModified),
+    meta("property", "article:author", article && `${manifest.site.url}/author`),
+    meta("property", "og:url", route.url),
+    meta("property", "og:title", route.title),
+    meta("property", "og:description", route.description),
+    meta("property", "og:image", route.ogImage),
+    meta("property", "og:image:type", "image/jpeg"),
+    meta("property", "og:image:width", "1200"),
+    meta("property", "og:image:height", "630"),
+    meta("property", "og:image:alt", route.imageAlt),
+    meta("name", "twitter:card", "summary_large_image"),
+    meta("name", "twitter:site", "@KnoxKiminou"),
+    meta("name", "twitter:creator", "@KnoxKiminou"),
+    meta("name", "twitter:title", route.title),
+    meta("name", "twitter:description", route.description),
+    meta("name", "twitter:image", route.ogImage),
+    meta("name", "twitter:image:alt", route.imageAlt),
+    preloads(route.loc),
+    ...pageSchemas(route).map((schema) => `    <script type="application/ld+json">${safeJson(schema)}</script>`),
+  ].filter(Boolean).join("\n");
 }
 
-function renderBody(route) {
-  const heading = route.sections?.[0]?.heading || route.title;
-  const links = [
-    ["/", "Home"],
-    ["/start-here", "Start here"],
-    ["/books", "Books"],
-    ["/author", "Author"],
-    ["/sports", "Sports"],
-    ["/speaking", "Speaking"],
-    ["/blog", "Blog"],
-    ["/contact", "Contact"],
-    ["/podcast", "KimYaps podcast"],
-    ["/poetry", "Poetry"],
-    ["/press", "Press and publications"],
-    ["/media", "Photo gallery"],
-  ];
-
-  const prefix = ["/books", "/blog", "/poetry", "/quotes"].includes(route.loc) ? route.loc + "/" : null;
-  const childRoutes = prefix ? manifest.routes.filter(r => r.loc.startsWith(prefix) && !r.loc.slice(prefix.length).includes("/")) : [];
-  const directory = childRoutes.length ? `<section aria-label="Browse ${escapeAttr(heading)}"><h2>Browse ${escapeHtml(heading)}</h2><ul>${childRoutes.map(routeLink).join("")}</ul></section>` : "";
-  const allRoutes = route.loc === "/start-here" ? `<section><h2>Explore the website</h2><ul>${manifest.routes.filter(r => r.loc !== route.loc).map(routeLink).join("")}</ul></section>` : "";
-  const publications = ["/author", "/press"].includes(route.loc) ? `<section><h2>Selected published work and press</h2><ul>${publicPublications.map(p => `<li><a href="${escapeAttr(p.url)}">${escapeHtml(p.title)}</a> — ${escapeHtml(p.venue)}</li>`).join("")}</ul></section>` : "";
-  const byline = route.loc.startsWith("/blog/") || (route.loc.startsWith("/books/") && route.loc !== "/books/universe") ? '<p>By <a href="/author">Kiminou Knox</a></p>' : "";
-  const related = route.loc.startsWith("/books/") ? ["/books", "/author", "/reading-list", "/poetry"] : route.loc.startsWith("/blog/") || route.loc.startsWith("/poetry/") ? ["/blog", "/poetry", "/books", "/author"] : route.loc.startsWith("/sports") ? ["/sports", "/sports/recruiting", "/about"] : ["/author", "/works", "/podcast", "/press"];
-  const relatedRoutes = related.filter(loc => loc !== route.loc).map(loc => manifest.routes.find(r => r.loc === loc)).filter(Boolean);
-  const relatedHtml = relatedRoutes.map(r => `<li><a href="${escapeAttr(r.loc)}">${escapeHtml(r.title)}</a></li>`).join("");
-  const organizationLink = ["/", "/about", "/author", "/press"].includes(route.loc) ? '<p>Explore <a href="https://www.aafcbuilders.org/">Artists and Athletes for Change</a>.</p>' : "";
-  return `
-      <div class="seo-prerender" data-seo-prerender>
-        <div class="seo-prerender__wrap">
-          <nav aria-label="Primary">
-            ${links.map(([href, label]) => `<a href="${href}">${label}</a>`).join("\n            ")}
-          </nav>
-          <main id="main-content">
-            <article>
-              <h1>${escapeHtml(heading)}</h1>
-              ${route.imagePath && route.imageAlt ? `<img src="${escapeAttr(route.imagePath)}" alt="${escapeAttr(route.imageAlt)}" width="${route.imageWidth}" height="${route.imageHeight}" loading="eager" decoding="async" style="display:block;width:min(100%,320px);height:auto;margin:0 0 24px">` : ""}
-              <p>${escapeHtml(route.description)}</p>
-              ${byline}
-              ${route.sections?.[0]?.text && route.sections[0].text !== route.description ? `<p>${escapeHtml(route.sections[0].text)}</p>` : ""}
-              ${(route.sections || [])
-                .slice(1)
-                .map(
-                  (section) => `<section>
-                <h2>${escapeHtml(section.heading)}</h2>
-                <p>${escapeHtml(section.text)}</p>
-              </section>`,
-                )
-                .join("\n              ")}
-              ${organizationLink}
-              ${directory}
-              ${allRoutes}
-              ${publications}
-              <section aria-label="Related pages"><h2>Explore related work</h2><ul>${relatedHtml}</ul></section>
-            </article>
-          </main>
-        </div>
-      </div>`;
+async function buildHtml(loc, head) {
+  const body = await render(loc);
+  return template
+    .replace(/<head>([\s\S]*?)<\/head>/i, (_match, original) => `<head>\n${stripManagedHead(original)}\n${head}\n  </head>`)
+    .replace('<div id="root"></div>', () => `<div id="root" data-page="${escapeAttr(loc)}">${body}</div>`);
 }
 
-function renderHtml(route) {
-  const htmlWithHead = template.replace(/<head>([\s\S]*?)<\/head>/i, (_match, head) => {
-    return `<head>
-${stripManagedHead(head)}
-${renderHead(route)}
-  </head>`;
-  });
-
-  return htmlWithHead.replace('<div id="root"></div>', `<div id="root">${renderBody(route)}\n    </div>`);
-}
+const renderHtml = (route) => buildHtml(route.loc, renderHead(route));
 
 let written = 0;
 
@@ -229,7 +178,7 @@ for (const route of manifest.routes) {
   const pathname = routePathname(route.loc);
   const outputPath = pathname ? path.join(distRoot, pathname, "index.html") : templatePath;
   const cleanUrlOutputPath = pathname ? path.join(distRoot, `${pathname}.html`) : "";
-  const html = renderHtml(route);
+  const html = await renderHtml(route);
   assert.equal((html.match(/<link\b[^>]*rel="canonical"/gi) || []).length, 1, `Expected one canonical: ${route.loc}`);
   assert(html.includes(`href="${escapeAttr(route.url)}"`), `Canonical mismatch: ${route.loc}`);
   assert(route.title && route.description, `Missing metadata: ${route.loc}`);
@@ -245,22 +194,26 @@ for (const route of manifest.routes) {
   }
 }
 
-// Utility routes intentionally excluded from the indexable SEO manifest still
-// need their own HTML entrypoints; the CDN serves a 404 for unknown paths.
-for (const [loc,title,robots] of [
-  ["search","Search | Kiminou Knox","noindex,follow"],
-  ["press/print","Official media kit | Kiminou Knox","noindex,follow"],
-  ["admin/owner","Owner portal | Kiminou Knox","noindex,nofollow"],
-  ["splash","Kiminou Knox","noindex,follow"]
-]) {
-  const html=template.replace(/<head>([\s\S]*?)<\/head>/i,(_match,head)=>"<head>\n"+stripManagedHead(head)+"\n<title>"+escapeHtml(title)+"</title>\n<meta name=\"robots\" content=\""+robots+"\">\n</head>");
-  for(const file of [path.join(distRoot,loc+".html"),path.join(distRoot,loc,"index.html")]){
-    fs.mkdirSync(path.dirname(file),{recursive:true});
-    fs.writeFileSync(file,html,"utf8");
-    assert(html.includes('name="robots" content="noindex'),"Utility route must not be indexed");
+// Pages that exist for people but not for search engines, plus the page the host
+// serves with a 404 status for any address that isn't here.
+const utility = [
+  ["/search", "Search | Kiminou Knox", "noindex,follow"],
+  ["/press/print", "Print press kit | Kiminou Knox", "noindex,follow"],
+  ["/admin/owner", "Owner portal | Kiminou Knox", "noindex,nofollow"],
+  ["/404", "Page not found | Kiminou Knox", "noindex,follow"],
+];
+for (const [loc, title, robots] of utility) {
+  const html = await buildHtml(loc, `    <title>${title}</title>\n    <meta name="robots" content="${robots}">\n${preloads(loc)}`);
+  const file = path.join(distRoot, `${loc.slice(1)}.html`);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, html, "utf8");
+  if (loc !== "/404") {
+    fs.mkdirSync(path.join(distRoot, loc), { recursive: true });
+    fs.writeFileSync(path.join(distRoot, loc, "index.html"), html, "utf8");
   }
 }
-console.log(`[prerender] Wrote ${written} static SEO HTML files for ${manifest.routes.length} routes and four utility entrypoints.`);
+fs.rmSync(path.join(distRoot, ".vite"), { recursive: true });
+console.log(`[prerender] Wrote ${written} static HTML files for ${manifest.routes.length} routes and ${utility.length} utility pages.`);
 
  // Guard against orphaned sitemap entries and indexing regressions.
  const urls = [...fs.readFileSync(path.join(distRoot,"sitemap.xml"),"utf8").matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]).pathname);
@@ -304,6 +257,10 @@ console.log(`[prerender] Wrote ${written} static SEO HTML files for ${manifest.r
    assert.equal(canonical.length,1,"Duplicate or missing canonical: "+loc);
    assert.equal(canonical[0][1],routeMap.get(loc).url,"Canonical differs from manifest: "+loc);
    assert(!/<meta\b[^>]*name="robots"[^>]*content="noindex/i.test(html),"Unexpected noindex: "+loc);
+   assert.equal((html.match(/<h1[\s>]/g)||[]).length,1,"Expected one h1: "+loc);
+   assert(title[0][1].length<=80,"Title too long: "+loc);
+   assert(description[0][1].length<=230,"Description too long: "+loc);
+   assert(!/<img(?![^>]*\balt=)/.test(html),"Image without alt text: "+loc);
    for(const block of html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi))JSON.parse(block[1]);
    if(titles.has(title[0][1]))console.warn("[seo-audit] Repeated title: "+loc);
    if(descriptions.has(description[0][1]))console.warn("[seo-audit] Repeated description: "+loc);

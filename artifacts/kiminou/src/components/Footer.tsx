@@ -1,147 +1,36 @@
-import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
 import { Link } from "wouter";
-import SignatureAnimation from "@/components/SignatureAnimation";
 import { SITE_SOCIAL_LINKS } from "@/lib/seo";
 
-const links = [
-  { href: "/start-here", label: "Start Here" },
-  { href: "/search", label: "Search website" },
-  { href: "/author#lineage", label: "Family Archive" },
-  { href: "/legacy", label: "Timeline" },
-  { href: "/works", label: "Complete Bibliography" },
-  { href: "/quotes", label: "Quotes" },
-  { href: "/media", label: "Photo Gallery" },
-  { href: "/sports/recruiting", label: "Basketball Recruiting" },
-  { href: "/books", label: "Books" },
-  { href: "/sports", label: "Athletics" },
-  { href: "/speaking", label: "Speaking" },
-  { href: "/author", label: "Bio" },
-  { href: "/press", label: "Press" },
-  { href: "/blog", label: "Blog" },
-  { href: "/podcast", label: "KimYaps Podcast" },
-  { href: "/poetry", label: "Poetry" },
-  { href: "/reading-list", label: "Reading List" },
-  { href: "/now", label: "Now" },
-  { href: "/contact", label: "Contact" },
+const GROUPS = [
+  { title: "Read", links: [["/books", "Books"], ["/works", "Full bibliography"], ["/poetry", "Poetry"], ["/quotes", "Quotes"], ["/blog", "Essays"], ["/reading-list", "Reading list"]] },
+  { title: "About", links: [["/start-here", "Start here"], ["/about", "About me"], ["/author", "Bio"], ["/author#lineage", "Family archive"], ["/legacy", "Timeline"], ["/now", "Now"], ["/search", "Search"]] },
+  { title: "Work", links: [["/podcast", "KimYaps podcast"], ["/speaking", "Speaking"], ["/press", "Press"], ["/media", "Photos"], ["/sports", "Athletics"], ["/sports/recruiting", "Recruiting"], ["/contact", "Contact"]] },
 ];
 
 export default function Footer() {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-40px" });
-
   return (
-    <footer
-      ref={ref}
-      className="border-t border-white/8 bg-black pt-20 pb-10"
-      data-testid="footer"
-    >
-      <div className="max-w-7xl mx-auto px-6 lg:px-10">
-        <div className="grid grid-cols-1 md:grid-cols-[2fr_1fr_1fr] gap-14 mb-20">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.7 }}
-          >
-            <h2
-              className="font-serif text-3xl md:text-4xl font-light text-white mb-4"
-              data-testid="footer-title"
-            >
-              Kiminou Knox
-            </h2>
-            <p
-              className="text-xs uppercase tracking-[0.3em] text-amber-400/72 mb-6"
-              data-testid="footer-subtitle"
-            >
-              Author · Athlete · Speaker · Podcast Host
-            </p>
-            <p className="text-sm text-white/57 leading-relaxed max-w-xs">
-              Kiminou Knox — Author and athlete.
-            </p>
-            <p className="mt-4 text-sm leading-relaxed text-white/70"><a href="https://www.aafcbuilders.org/" className="underline underline-offset-4 hover:text-amber-300">Artists and Athletes for Change (AAFC)</a></p>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.7, delay: 0.1 }}
-          >
-            <p className="text-xs uppercase tracking-[0.3em] text-white/53 mb-6 font-medium">
-              Navigate
-            </p>
-            <ul className="space-y-3">
-              {links.map((l) => (
-                <li key={`${l.href}-${l.label}`}>
-                  <Link href={l.href}>
-                    <span className="text-sm text-white/60 hover:text-amber-300 transition-colors duration-300 cursor-pointer">
-                      {l.label}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.7, delay: 0.15 }}
-          >
-            <p className="text-xs uppercase tracking-[0.3em] text-white/53 mb-6 font-medium">
-              Connect
-            </p>
-            <ul className="space-y-3 mb-8">
-              {SITE_SOCIAL_LINKS.map((s) => (
-                <li key={s.href}>
-                  <a
-                    href={s.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-sm text-white/60 hover:text-amber-300 transition-colors duration-300"
-                  >
-                    {s.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <Link href="/contact">
-              <motion.span
-                className="inline-flex items-center gap-2 px-5 py-2.5 border border-amber-400/30 text-amber-400/80 text-xs uppercase tracking-[0.2em] cursor-pointer hover:bg-amber-400/10 hover:border-amber-400/60 transition-all duration-300"
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.97 }}
-              >
-                Work With Me →
-              </motion.span>
-            </Link>
-          </motion.div>
+    <footer data-testid="footer" className="no-print mt-10 bg-ink text-paper">
+      <div className="wrap grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div>
+          <p className="font-display text-3xl">Kiminou Knox</p>
+          <p className="mt-3 max-w-xs">Kiminou Knox — Author and athlete.</p>
+          <p className="mt-3"><a className="link" href="https://www.aafcbuilders.org/">Artists and Athletes for Change (AAFC)</a></p>
         </div>
-
-        {/* Signature */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, delay: 0.25 }}
-          className="flex justify-center mb-10"
-        >
-          <SignatureAnimation className="w-64 md:w-80" />
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={inView ? { opacity: 1 } : {}}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          className="border-t border-white/6 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4"
-        >
-          <p
-            className="text-xs text-white/52"
-            data-testid="footer-copyright"
-          >
-            © 2026 Kiminou Knox. All rights reserved.
-          </p>
-          <p className="text-xs text-white/50 tracking-widest uppercase">
-            Bay Area · Class of 2025
-          </p>
-        </motion.div>
+        {GROUPS.map((group) => (
+          <div key={group.title}>
+            <h2 className="!text-xl">{group.title}</h2>
+            <ul className="mt-3">
+              {group.links.map(([href, label]) => <li key={href}><Link href={href} className="inline-block py-1 underline-offset-4 hover:underline">{label}</Link></li>)}
+            </ul>
+          </div>
+        ))}
+        <div className="md:col-span-4">
+          <h2 className="!text-xl">Elsewhere</h2>
+          <ul className="mt-3 flex flex-wrap gap-x-6">
+            {SITE_SOCIAL_LINKS.map((s) => <li key={s.href}><a href={s.href} target="_blank" rel="noopener noreferrer" className="inline-block py-1 underline-offset-4 hover:underline">{s.label}</a></li>)}
+          </ul>
+          <p className="mt-8" data-testid="footer-copyright">© 2026 Kiminou Knox. All rights reserved.</p>
+        </div>
       </div>
     </footer>
   );

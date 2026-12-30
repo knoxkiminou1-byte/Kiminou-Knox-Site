@@ -32,17 +32,13 @@ const MEDIUM_FEED_URL = "https://medium.com/feed/@knoxkiminou1";
 
 const publicationsItemList = {
   "@type": "ItemList",
-  name: "Kiminou Knox — Published & Featured",
+  name: "Published and featured work by Kiminou Knox",
   itemListElement: publications.map((pub, index) => ({
     "@type": "ListItem",
     position: index + 1,
     item: publicationWork(pub),
   })),
 };
-
-const publicationsText = publications
-  .map((pub) => `${pub.title} (${pub.type}, ${pub.venue}, ${pub.date})`)
-  .join("; ");
 
 const publicationFeatures = publications
   .filter((pub) => pub.type === "Author Spotlight" || pub.type === "Press Release")
@@ -90,6 +86,9 @@ const onlyProtectedEpisodes = (episodes) => episodes.filter((episode) => PROTECT
 const PODCAST_DESCRIPTION =
   "KimYaps is where I explore literature, psychology, philosophy and faith.";
 const PODCAST_LISTEN_LINKS = [
+  "https://podcasts.apple.com/us/podcast/kimyaps/id1850364308",
+  "https://open.spotify.com/show/4TB8QKI52yaGIFDOCCkrYg",
+  "https://music.amazon.com/podcasts/3db7d37c-3071-4eba-9fea-cadc50f5c543/kimyaps",
   "https://www.youtube.com/@KiminouKnoxOfficial",
 ];
 
@@ -111,6 +110,9 @@ function socialCardPath(src) {
   return src.replace(/\/([^/]+)\.jpg$/, "/social/$1-1200x630.jpg");
 }
 
+// Drawn by scripts/generate-social-cards.mjs and committed.
+const cardPath = (loc) => `/cards/${loc.slice(1).replaceAll("/", "-")}.jpg`;
+
 const externalProfiles = [
   "https://medium.com/@knoxkiminou1",
   "https://www.goodreads.com/author/show/55621683.Kiminou_Knox",
@@ -127,7 +129,6 @@ const externalProfiles = [
   "https://www.maxpreps.com/ca/concord/ygnacio-valley-wolves/athletes/kiminou-knox/?careerid=3flsq42m4bpcc",
   "https://www.ncsasports.org/mens-basketball-recruiting/california/concord/ygnacio-valley-high-school/kiminou-knox",
   "https://prephoops.com/player/kiminou-knox/",
-  "https://www.wikidata.org/wiki/Q137260299",
 ];
 
 const discoveredMediumPosts = [
@@ -210,7 +211,7 @@ function excerpt(value, length = 220) {
 
 function compactText(value, length = 360) {
   const text = stripHtml(Array.isArray(value) ? value.join(" ") : value);
-  return text.length > length ? `${text.slice(0, length - 3).trim()}...` : text;
+  return text.length > length ? `${text.slice(0, length - 1).replace(/[,;:]?\s+\S*$/, "")}…` : text;
 }
 
 function dateOnly(value, fallback = today) {
@@ -401,7 +402,15 @@ async function fetchPodcastEpisodes() {
   }
 }
 
-const podcastEpisodes = await fetchPodcastEpisodes();
+// Show notes end in links and boilerplate, and the feed text is cut to length. Keep
+// the part that describes the episode, up to its last whole sentence.
+function episodeBlurb(text) {
+  const own = text.split(/\s*(?:KimYaps is hosted by|Start here:|Takeaways\b|Podcast home:|https?:)/)[0].trim();
+  if (!/(\.\.\.|…)$/.test(own) && /[.!?]["”]?$/.test(own)) return own;
+  const whole = own.replace(/(\.\.\.|…)$/, "").match(/^[\s\S]*[.!?]["”]?(?=\s)/)?.[0];
+  return whole || `${own.slice(0, own.lastIndexOf(","))}.`;
+}
+const podcastEpisodes = (await fetchPodcastEpisodes()).map((episode) => ({ ...episode, description: episodeBlurb(episode.description) }));
 const latestEpisodeDate = podcastEpisodes[0]?.datePublished || today;
 
 const publishedPosts = blogData.posts
@@ -455,145 +464,60 @@ for (const post of publishedPosts) {
   });
 }
 
+// The one place page titles and descriptions are written. "name" is the short label
+// used in breadcrumbs; "photo" puts an approved photo in the image sitemap.
+const library = JSON.parse(fs.readFileSync(path.join(siteRoot, "src", "content", "seoLibrary.json"), "utf8"));
+const HEADSHOT = KIMINOU_PHOTOS.officialHeadshot.loc;
+const COURT = KIMINOU_PHOTOS.basketballMediaPortrait.loc;
+const bookList = (id) => ({
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "@id": `${absoluteUrl(id)}#books`,
+  name: "Books by Kiminou Knox",
+  numberOfItems: books.length,
+  itemListElement: books.map((book, index) => ({ "@type": "ListItem", position: index + 1, name: book.title, url: absoluteUrl(`/books/${book.id}`) })),
+});
+
 const baseRouteMeta = [
   {
-    loc: "/",
-    title: "Kiminou Knox | Author, Poet, and Host of KimYaps",
-    description:
-      "Kiminou Knox is a Bay Area author, poet and athlete with ten published books.",
-    image: KIMINOU_PHOTOS.officialHeadshot.loc,
-    keywords: ["Kiminou Knox", "author", "poet", "KimYaps", "Bay Area", "poetry"],
-    sections: [
-      {
-        heading: "Kiminou Knox",
-        text: SITE_DESCRIPTION,
-      },
-      {
-        heading: "Featured Work",
-        text: "Books, essays, basketball, speaking, and press information from the official Kiminou Knox website.",
-      },
-    ],
-    schemaType: "WebPage",
+    loc: "/", name: "Home", photo: HEADSHOT, schemaType: "WebPage",
+    title: "Kiminou Knox | Author, Poet and Athlete",
+    description: "Kiminou Knox is a Bay Area author, poet and athlete with ten published books. Read the poems, hear the KimYaps podcast, or get in touch.",
   },
   {
-    loc: "/about",
-    title: "About - Kiminou Knox",
-    description:
-      "About Kiminou Knox, a Bay Area raised author and poet writing across faith, Black boyhood, identity, love, and discipline.",
-    image: KIMINOU_PHOTOS.officialHeadshot.loc,
-    keywords: ["Kiminou Knox biography", "Kiminou Knox about", "Bay Area author", "athlete author"],
-    sections: [
-      {
-        heading: "About Kiminou Knox",
-        text: authorProfile.shortBio,
-      },
-    ],
-    schemaType: "AboutPage",
+    loc: "/about", name: "About", photo: HEADSHOT, schemaType: "AboutPage",
+    title: "About Kiminou Knox | Born in Hayward, Raised in East Palo Alto",
+    description: "Kiminou Knox was born in Hayward and raised in East Palo Alto. He writes about faith, family and Black boys growing into men.",
   },
   {
-    loc: "/works",
-    title: "Ten Published Books by Kiminou Knox",
-    description:
-      "The official ten-book bibliography by Kiminou Knox: eight poetry collections and two children's books, with their cataloged editions.",
-    image: "/kiminou-knox-social-share.png",
-    keywords: ["Kiminou Knox books", "Kiminou Knox works", "poetry books", "Poems From A Black Boy"],
-    sections: [
-      {
-        heading: "Works",
-        text: `${canonicalBookTitles.join("; ")} ${authorProfile.catalogEditionNote}`,
-      },
-    ],
-    schemaType: "CollectionPage",
+    loc: "/author", name: "Bio", photo: HEADSHOT, schemaType: "ProfilePage", mainEntity: `${SITE_URL}/#person`,
+    title: "Who Is Kiminou Knox? | Biography and Family History",
+    description: "The biography of Kiminou Knox: ten books, the KimYaps podcast, high school basketball, and four generations of the Knox and McNair family.",
   },
   {
-    loc: "/author",
-    title: "Kiminou Knox | Author Profile",
-    description:
-      authorProfile.shortBio,
-    image: KIMINOU_PHOTOS.officialHeadshot.loc,
-    keywords: ["Kiminou Knox author", "author profile", "young author", "Bay Area writer"],
-    sections: [
-      {
-        heading: "Author Profile",
-        text: authorProfile.shortBio,
-      },
-    ],
-    schemaType: "ProfilePage",
+    loc: "/books", name: "Books", schemaType: "CollectionPage", schema: bookList("/books"),
+    title: "Books by Kiminou Knox | Poetry and Children's Books",
+    description: "All ten books by Kiminou Knox: eight poetry collections, including The Spirit of Solomon and Our Father?, and two children's books.",
   },
   {
-    loc: "/legacy",
-    title: "Legacy Timeline - Kiminou Knox",
-    description:
-      "The record so far: books, athletic milestones, community recognition, and builder work from Kiminou Knox — author, athlete, speaker, and program director.",
-    image: KIMINOU_PHOTOS.officialHeadshot.loc,
-    keywords: ["Kiminou Knox timeline", "Kiminou Knox legacy", "Kiminou Knox milestones"],
-    sections: [
-      {
-        heading: "Legacy Timeline",
-        text: "Books, athletic milestones, community recognition, and builder work — one thread, told in order.",
-      },
-    ],
-    schemaType: "CollectionPage",
+    loc: "/books/universe", name: "Books by theme", schemaType: "CollectionPage",
+    title: "Kiminou Knox Books by Theme | Faith, Love, Family, Boyhood",
+    description: "Pick a Kiminou Knox book by subject: faith, wisdom, Black boyhood, love, family, or imagination for kids.",
   },
   {
-    loc: "/books",
-    title: "Published Books - Kiminou Knox",
-    description:
-      "Explore published books by Kiminou Knox, including The Spirit of Solomon, Our Father?, Hopeless Romantic, and Poems from a Black Boy.",
-    image: "/kiminou-knox-book-universe-portal.png",
-    keywords: ["Kiminou Knox books", "published books", "poetry collections", "The Spirit of Solomon"],
-    sections: [
-      {
-        heading: "Published Books",
-        text: `${canonicalBookTitles.join("; ")} ${authorProfile.catalogEditionNote}`,
-      },
-    ],
-    schemaType: "CollectionPage",
+    loc: "/works", name: "Bibliography", schemaType: "CollectionPage", schema: bookList("/works"),
+    title: "Kiminou Knox Bibliography | Dates, ISBNs and Editions",
+    description: "Every Kiminou Knox book with its publication date, ISBN, edition notes and links to buy it.",
   },
   {
-    loc: "/books/universe",
-    title: "Book Universe Map - Kiminou Knox",
-    description:
-      "Every book by Kiminou Knox grouped by the world it belongs to: Faith, Wisdom, Black Boyhood, Voice, Love, and Imagination.",
-    image: "/kiminou-knox-book-universe-portal.png",
-    keywords: ["Kiminou Knox books", "book universe map", "poetry collections by theme"],
-    sections: [
-      {
-        heading: "Book Universe Map",
-        text: "Six worlds — Faith, Wisdom, Black Boyhood, Voice, Love, and Imagination — and the books that live in each one.",
-      },
-    ],
-    schemaType: "CollectionPage",
+    loc: "/speaking", name: "Speaking", photo: KIMINOU_PHOTOS.taunHallEvent.loc, schemaType: "WebPage",
+    title: "Book Kiminou Knox to Speak | Schools, Teams and Youth Programs",
+    description: "Kiminou Knox speaks to schools, teams and youth programs about discipline, faith, writing, and what silence costs Black boys.",
   },
   {
-    loc: "/speaking",
-    title: "Speaking & KimYaps Podcast - Kiminou Knox",
-    description:
-      "Book Kiminou Knox for talks on discipline, Black boy voice, faith, youth leadership, writing, athletics, and creative work, or tune into KimYaps podcast episodes.",
-    image: KIMINOU_PHOTOS.officialHeadshot.loc,
-    keywords: ["Kiminou Knox speaker", "KimYaps podcast", "youth speaker", "athlete speaker", "author speaker"],
-    sections: [
-      {
-        heading: "Speaking & KimYaps",
-        text: "Kiminou Knox speaks on discipline, faith, youth voice, Black boyhood, creative work, and the bridge between athletics and writing. KimYaps carries that voice into honest podcast conversations about pain, purpose, faith, and grace.",
-      },
-    ],
-    schemaType: "WebPage",
-  },
-  {
-    loc: "/podcast",
+    loc: "/podcast", name: "KimYaps", schemaType: "CollectionPage",
     title: "KimYaps Podcast by Kiminou Knox | All Episodes",
-    description: PODCAST_DESCRIPTION,
-    image: KIMINOU_PHOTOS.officialHeadshot.loc,
-    keywords: ["KimYaps", "KimYaps podcast", "Kiminou Knox podcast", "faith podcast", "Black boyhood podcast"],
-    sections: [
-      { heading: "KimYaps", text: PODCAST_DESCRIPTION },
-      ...podcastEpisodes.slice(0, 15).map((episode) => ({
-        heading: episode.title,
-        text: `${episode.datePublished}. ${episode.description}`,
-      })),
-    ],
-    schemaType: "CollectionPage",
+    description: "Every KimYaps episode, with audio and transcripts. Kiminou Knox talks about literature, psychology, philosophy, faith and relationships.",
     schema: {
       "@context": "https://schema.org",
       "@type": "PodcastSeries",
@@ -605,7 +529,7 @@ const baseRouteMeta = [
       author: { "@id": `${SITE_URL}/#person` },
       inLanguage: "en",
       sameAs: PODCAST_LISTEN_LINKS,
-      episode: podcastEpisodes.slice(0, 15).map((episode) => ({
+      episode: podcastEpisodes.map((episode) => ({
         "@type": "PodcastEpisode",
         name: episode.title,
         ...(episode.datePublished ? { datePublished: episode.datePublished } : {}),
@@ -618,311 +542,72 @@ const baseRouteMeta = [
     },
   },
   {
-    loc: "/contact",
-    title: "Contact - Kiminou Knox",
-    description:
-      "Contact Kiminou Knox for speaking, press, book, basketball, interview, school, and creative collaboration inquiries.",
-    image: KIMINOU_PHOTOS.officialHeadshot.loc,
-    keywords: ["contact Kiminou Knox", "book Kiminou Knox", "Kiminou Knox speaking"],
-    sections: [
-      {
-        heading: "Contact",
-        text: "Use the official contact page for speaking, press, books, basketball, school, and collaboration inquiries.",
-      },
-    ],
-    schemaType: "ContactPage",
+    loc: "/contact", name: "Contact", schemaType: "ContactPage",
+    title: "Contact Kiminou Knox",
+    description: "Write to Kiminou Knox about talks, interviews, books or basketball. Messages usually get a reply within 3 to 5 business days.",
   },
   {
-    loc: "/now",
-    title: "Now - Kiminou Knox",
-    description:
-      "What Kiminou Knox is working on right now: latest book, latest essay, podcast, athletics, building, and speaking availability.",
-    image: KIMINOU_PHOTOS.officialHeadshot.loc,
-    keywords: ["Kiminou Knox now", "Kiminou Knox current projects"],
-    sections: [
-      {
-        heading: "Now",
-        text: "What's current across the page, the court, the mic, and the work.",
-      },
-    ],
-    schemaType: "WebPage",
+    loc: "/now", name: "Now", schemaType: "WebPage",
+    title: "What Kiminou Knox Is Doing Now",
+    description: "New poems, two new books, the latest KimYaps episode and what else Kiminou Knox is working on.",
   },
   {
-    loc: "/press",
-    title: "Press & Recognition - Kiminou Knox",
-    description:
-      "Press, recognition, biography, official links, and media resources for Kiminou Knox.",
-    image: KIMINOU_PHOTOS.officialHeadshot.loc,
-    keywords: [
-      "Kiminou Knox press",
-      "Kiminou Knox media",
-      "Kiminou Knox recognition",
-      "Kiminou Knox published poems",
-      "Ink & Echo",
-      "Pyrrhic Press Publishing",
-    ],
-    sections: [
-      {
-        heading: "Press & Recognition",
-        text: "Official press context, recognition, biography, books, athletics, and media information for Kiminou Knox.",
-      },
-      {
-        heading: "Published & Featured",
-        text: publicationsText,
-      },
-    ],
-    schemaType: "ProfilePage",
-    schema: {
-      "@context": "https://schema.org",
-      "@id": `${SITE_URL}/press#publications`,
-      ...publicationsItemList,
-    },
+    loc: "/press", name: "Press", photo: HEADSHOT, schemaType: "WebPage",
+    title: "Kiminou Knox Press Kit | Bio, Photos and Published Poems",
+    description: "Bio, downloadable photos, published poems and forthcoming work by Kiminou Knox, for journalists, editors and event programs.",
+    schema: { "@context": "https://schema.org", "@id": `${SITE_URL}/press#publications`, ...publicationsItemList },
   },
   {
-    loc: "/media",
-    title: "Media Gallery - Kiminou Knox",
-    description:
-      "Approved media assets for Kiminou Knox: headshots, athletic photos, speaker photos, and book covers, available for download in high resolution.",
-    image: KIMINOU_PHOTOS.officialHeadshot.loc,
-    keywords: ["Kiminou Knox photos", "Kiminou Knox media gallery", "Kiminou Knox headshots"],
-    sections: [
-      {
-        heading: "Media Gallery",
-        text: "Approved headshots, athletic photos, speaker photos, and book covers, free to use for press coverage and editorial mentions.",
-      },
-    ],
-    schemaType: "CollectionPage",
+    loc: "/media", name: "Photos", photo: HEADSHOT, schemaType: "CollectionPage",
+    title: "Photos of Kiminou Knox | Headshots, Basketball and Events",
+    description: "Headshots, basketball and football photos, event photos and book covers of Kiminou Knox, free to download for press use.",
   },
   {
-    loc: "/sports",
-    title: "Sports & Athletics - Kiminou Knox",
-    description:
-      "Athletic profile for Kiminou Knox, Bay Area basketball player and multi-sport athlete with recruiting and performance links.",
-    image: KIMINOU_PHOTOS.basketballMediaPortrait.loc,
-    keywords: ["Kiminou Knox basketball", "Kiminou Knox athlete", "Bay Area basketball player"],
-    sections: [
-      {
-        heading: "Sports & Athletics",
-        text: "Kiminou Knox is a Bay Area basketball player and multi-sport athlete with public athletic profiles and recruiting context.",
-      },
-    ],
-    schemaType: "ProfilePage",
+    loc: "/sports", name: "Athletics", photo: COURT, schemaType: "ProfilePage", mainEntity: `${SITE_URL}/#person`,
+    title: "Kiminou Knox Basketball | 6'7\" Forward and Center",
+    description: "Kiminou Knox is a 6'7\" forward and center from Ygnacio Valley High School, class of 2025. See his high school career, honors and photos.",
   },
   {
-    loc: "/sports/recruiting",
-    title: "Athlete Recruiting Packet - Kiminou Knox",
-    description:
-      "Kiminou Knox recruiting profile: measurables, school, verified NCSA/MaxPreps/Prep Hoops profiles, athletic highlights, and coach contact information.",
-    image: KIMINOU_PHOTOS.basketballMediaPortrait.loc,
-    keywords: ["Kiminou Knox recruiting", "Kiminou Knox basketball recruiting", "Cristo Rey De La Salle basketball"],
-    sections: [
-      {
-        heading: "Athlete Recruiting Packet",
-        text: "Measurables, verified profiles, athletic highlights, and coach contact information for Kiminou Knox.",
-      },
-    ],
-    schemaType: "ProfilePage",
+    loc: "/sports/recruiting", name: "For coaches", photo: COURT, schemaType: "ProfilePage", mainEntity: `${SITE_URL}/#person`,
+    title: "Recruit Kiminou Knox | Measurements, Film and Profiles",
+    description: "For coaches: Kiminou Knox's height, weight and position, his NCSA, MaxPreps and Prep Hoops profiles, and how to ask for game film.",
   },
   {
-    loc: "/blog",
-    title: "Author's Journal - Kiminou Knox | Essays & Writing",
-    description:
-      "Essays and poems by Kiminou Knox on faith, identity, love, discipline, writing, basketball, and Black boy life.",
-    image: "/kiminou-knox-social-share.png",
-    keywords: ["Kiminou Knox blog", "Kiminou Knox essays", "Kiminou Knox Medium", "author blog"],
-    sections: [
-      {
-        heading: "Author's Journal",
-        text: publishedPosts.map((post) => `${post.title}: ${post.excerpt}`).join(" "),
-      },
-    ],
-    schemaType: "Blog",
+    loc: "/blog", name: "Essays", schemaType: "Blog",
+    title: "Essays by Kiminou Knox | Faith, Love, Basketball and Boyhood",
+    description: "Essays by Kiminou Knox on faith, love, basketball and growing up Black, here and on Medium.",
   },
   {
-    loc: "/reading-list",
-    title: "Reading List - Kiminou Knox | Books Worth Your Time",
-    description:
-      "Kiminou Knox's reading list across faith, discipline, basketball, Black literature, writing craft, and creative growth.",
-    image: "/kiminou-knox-social-share.png",
-    keywords: ["Kiminou Knox reading list", "books worth reading", "author reading list"],
-    sections: [
-      {
-        heading: "Reading List",
-        text: "Books and influences connected to faith, discipline, basketball, Black literature, writing craft, and creative growth.",
-      },
-    ],
-    schemaType: "CollectionPage",
+    loc: "/reading-list", name: "Reading list", schemaType: "CollectionPage",
+    title: "Kiminou Knox's Reading List | Books He Recommends",
+    description: "Books Kiminou Knox recommends on wisdom, discipline, Black literature and writing, with a note on why each one matters to him.",
   },
   {
-    loc: "/poetry",
-    title: "Kiminou Knox Poetry | Faith, Love, Discipline, and Black Boyhood",
-    description:
-      "Read selected poetry excerpts by Kiminou Knox across faith, love, discipline, healing, identity, and Black boyhood, with links to books and author pages.",
-    image: "/kiminou-knox-social-share.png",
-    keywords: ["Kiminou Knox poetry", "Kiminou Knox poet", "poetry books", "Black poet", "faith poetry"],
-    sections: [
-      {
-        heading: "Core Themes",
-        text: "Faith, discipline, healing, love, Black boyhood, knowledge, identity, and purpose run through Kiminou Knox's poetry and public writing.",
-      },
-      {
-        heading: "Where To Go Next",
-        text: "Use this page as the clean archive, then read the books page, author profile, and individual poetry theme pages for deeper context.",
-      }
-    ],
-    schemaType: "CollectionPage",
+    loc: "/legacy", name: "Timeline", schemaType: "WebPage",
+    title: "Kiminou Knox Timeline | Books, Basketball and Milestones",
+    description: "A dated timeline of Kiminou Knox's books, basketball honors, high school graduation and published poems, from 2022 to now.",
   },
   {
-    loc: "/poetry/faith",
-    title: "Faith Poetry by Kiminou Knox | Our Father?, Purpose, and Divine Silence",
-    description:
-      "Selected faith poetry by Kiminou Knox from Our Father? and related work on God, doubt, prayer, purpose, and spiritual honesty.",
-    image: "/kiminou-knox-social-share.png",
-    keywords: ["Kiminou Knox faith poetry", "Christian poetry", "God and purpose", "Our Father Kiminou Knox"],
-    sections: [
-      {
-        heading: "Why This Lane Matters",
-        text: "The faith work gives readers a direct path into Our Father?, KimYaps, and the spiritual questions that shape Kiminou's public voice.",
-      }
-    ],
-    schemaType: "CollectionPage",
+    loc: "/start-here", name: "Start here", schemaType: "WebPage",
+    title: "New to Kiminou Knox? Start Here",
+    description: "Came for the poems, the podcast, the basketball or a talk? Here is where to go first on Kiminou Knox's site.",
   },
-  {
-    loc: "/poetry/discipline",
-    title: "Discipline Poetry by Kiminou Knox | Excellence, Sport, and Voice",
-    description:
-      "Poetry and writing by Kiminou Knox on discipline, excellence, athletics, creative work, and the cost of showing up.",
-    image: "/kiminou-knox-social-share.png",
-    keywords: ["discipline poetry", "Kiminou Knox athlete author", "discipline quotes", "excellence poetry"],
-    sections: [
-      {
-        heading: "The Thread",
-        text: "Discipline is the bridge between Kiminou's books, sport, speaking, and youth work.",
-      }
-    ],
-    schemaType: "CollectionPage",
-  },
-  {
-    loc: "/poetry/healing",
-    title: "Healing Poetry by Kiminou Knox | Silence, Masculinity, and Voice",
-    description:
-      "Healing poetry by Kiminou Knox from Boys Raised in Silence and related work on masculinity, emotional honesty, and finding voice.",
-    image: "/kiminou-knox-social-share.png",
-    keywords: ["healing poetry", "Black men healing", "Boys Raised in Silence", "Kiminou Knox healing poetry"],
-    sections: [
-      {
-        heading: "Reader Path",
-        text: "Start with Boys Raised in Silence, then move into the KimYaps episodes and essays that talk through pain, pressure, relationships, and grace.",
-      }
-    ],
-    schemaType: "CollectionPage",
-  },
-  {
-    loc: "/poetry/love",
-    title: "Love Poetry by Kiminou Knox | Hopeless Romantic and Honest Lines",
-    description:
-      "Love poetry by Kiminou Knox from Hopeless Romantic and related writing on heartbreak, tenderness, closure, longing, and honest love.",
-    image: "/kiminou-knox-social-share.png",
-    keywords: ["love poetry", "Hopeless Romantic Kiminou Knox", "healing love poems", "poetry book"],
-    sections: [
-      {
-        heading: "Book Lane",
-        text: "Hopeless Romantic is the direct book path for readers who find Kiminou through love poems, heartbreak quotes, and tender lines.",
-      }
-    ],
-    schemaType: "CollectionPage",
-  },
-  {
-    loc: "/quotes",
-    title: "Kiminou Knox Quotes | Faith, Discipline, Love, and Purpose",
-    description:
-      "Selected quotes and short lines by Kiminou Knox for readers looking for faith, discipline, healing, love, identity, and purpose.",
-    image: "/kiminou-knox-social-share.png",
-    keywords: ["Kiminou Knox quotes", "faith quotes", "discipline quotes", "poetry quotes", "purpose quotes"],
-    sections: [
-      {
-        heading: "Use This Page",
-        text: "This quote page links every short line back to a book, essay, or deeper theme page so readers can follow the work.",
-      }
-    ],
-    schemaType: "CollectionPage",
-  },
-  {
-    loc: "/quotes/faith-and-purpose",
-    title: "Faith and Purpose Quotes by Kiminou Knox",
-    description:
-      "Faith and purpose quotes by Kiminou Knox from poetry, essays, Our Father?, KimYaps themes, and the public author voice.",
-    image: "/kiminou-knox-social-share.png",
-    keywords: ["faith and purpose quotes", "God and purpose", "Kiminou Knox faith", "Christian poetry quotes"],
-    sections: [
-      {
-        heading: "Reader Path",
-        text: "These lines point readers toward Our Father?, KimYaps, and the faith-centered essays on the official site.",
-      }
-    ],
-    schemaType: "CollectionPage",
-  },
-  {
-    loc: "/quotes/discipline-and-excellence",
-    title: "Discipline and Excellence Quotes by Kiminou Knox",
-    description:
-      "Discipline and excellence quotes by Kiminou Knox connected to sport, writing, leadership, purpose, and creative work.",
-    image: "/kiminou-knox-social-share.png",
-    keywords: ["discipline quotes", "excellence quotes", "Kiminou Knox discipline", "athlete author quotes"],
-    sections: [
-      {
-        heading: "Reader Path",
-        text: "These quotes are built for readers who find Kiminou through sports, motivation, purpose, writing, and the discipline of becoming.",
-      }
-    ],
-    schemaType: "CollectionPage",
-  },
-  {
-    loc: "/start-here",
-    title: "Start Here | Kiminou Knox",
-    description:
-      "New to Kiminou Knox? Start here: ten published books, the KimYaps podcast, speaking, and press, with the fastest paths into the work.",
-    image: "/kiminou-knox-social-share.png",
-    keywords: ["Kiminou Knox", "start here", "Kiminou Knox books", "KimYaps"],
-    sections: [
-      {
-        heading: "Start Here",
-        text: "The fastest paths into the work of Kiminou Knox: the books, the author, speaking, and the verified press record.",
-      },
-    ],
-    schemaType: "WebPage",
-  },
+  ...library.pages.map((page) => ({ loc: page.loc, name: page.h1, title: page.title, description: page.description, schemaType: "CollectionPage" })),
 ];
 
-// Empty subtitles used to leak through as "Title by Kiminou Knox. . Description".
-const subtitleSentence = (book) => (book.subtitle ? `${book.subtitle}. ` : "");
 const isChildrensBook = (book) => book.genre === "Children's literature";
+
+// Subtitles are left out here: they repeat the title in search results.
+const bookDescription = (book) =>
+  compactText(`${book.title}, a ${isChildrensBook(book) ? "children's book" : "poetry book"} by Kiminou Knox (${book.year}). ${book.description}`, 200);
 
 const bookRouteMeta = books.map((book) => ({
   loc: `/books/${book.id}`,
-  title: `${book.title} by Kiminou Knox | ${isChildrensBook(book) ? "Children's Book" : "Poetry Collection"}`,
-  description: compactText(`${book.title} by Kiminou Knox. ${subtitleSentence(book)}${book.description}`, 300),
-  image: book.cover || "/kiminou-knox-social-share.png",
+  name: book.title,
+  title: book.title.length > 40 ? `${book.title} | Kiminou Knox` : `${book.title} by Kiminou Knox | ${isChildrensBook(book) ? "Children's Book" : "Poetry Book"}`,
+  description: bookDescription(book),
+  photo: book.cover.endsWith(".svg") ? undefined : book.cover,
   ...(book.edition ? { imageWidth: 1600, imageHeight: 2560, imageType: "image/jpeg" } : {}),
-  keywords: [book.title, "Kiminou Knox book", ...(book.themes || []), isChildrensBook(book) ? "children's book" : "poetry collection"],
-  sections: [
-    {
-      heading: book.title,
-      text: `${subtitleSentence(book)}${book.description} Published ${book.year}.${book.isbn ? ` ISBN ${book.isbn}.` : ""}`,
-    },
-    {
-      heading: "Themes",
-      text: (book.themes || []).join(", "),
-    },
-    ...(book.samplePoems?.length
-      ? [
-          {
-            heading: "Sample",
-            text: `${book.samplePoems[0].title}: ${compactText(book.samplePoems[0].content, 500)}`,
-          },
-        ]
-      : []),
-  ],
   schemaType: "WebPage",
   schema: {
     "@context": "https://schema.org",
@@ -931,12 +616,11 @@ const bookRouteMeta = books.map((book) => ({
     name: book.title,
     ...(book.subtitle ? { alternateName: book.subtitle } : {}),
     url: absoluteUrl(`/books/${book.id}`),
-    image: absoluteUrl(book.cover || "/kiminou-knox-social-share.png"),
+    image: absoluteUrl(book.cover),
     author: { "@type": "Person", "@id": `${SITE_URL}/#person`, name: SITE_NAME, url: `${SITE_URL}/author` },
     ...(book.contributors?.length
       ? { contributor: book.contributors.map(({ name }) => ({ "@type": "Person", name })) }
       : {}),
-    publisher: { "@type": "Person", name: SITE_NAME },
     datePublished: book.datePublished || String(book.year),
     ...(book.isbn ? { isbn: book.isbn } : {}),
     ...(book.edition ? { bookEdition: book.edition } : {}),
@@ -950,20 +634,9 @@ const bookRouteMeta = books.map((book) => ({
 
 const blogRouteMeta = publishedPosts.map((post) => ({
   loc: `/blog/${post.slug}`,
-  title: `${post.title} - Kiminou Knox`,
-  description: post.excerpt || compactText(post.content, 250),
-  image: post.featuredImage || "/kiminou-knox-social-share.png",
-  keywords: [post.title, "Kiminou Knox essay", ...(post.tags || [])],
-  sections: [
-    {
-      heading: post.title,
-      text: post.excerpt || compactText(post.content, 360),
-    },
-    {
-      heading: "Essay",
-      text: compactText(post.content, 1800),
-    },
-  ],
+  name: post.title,
+  title: `${post.title} | Kiminou Knox`,
+  description: post.excerpt || compactText(post.content, 200),
   schemaType: "WebPage",
   schema: {
     "@context": "https://schema.org",
@@ -972,7 +645,7 @@ const blogRouteMeta = publishedPosts.map((post) => ({
     headline: post.title,
     description: post.excerpt || compactText(post.content, 250),
     url: absoluteUrl(`/blog/${post.slug}`),
-    image: absoluteUrl(post.featuredImage || "/kiminou-knox-social-share.png"),
+    image: absoluteUrl(cardPath(`/blog/${post.slug}`)),
     datePublished: post.publishedAt,
     dateModified: post.updatedAt || post.publishedAt,
     inLanguage: "en-US",
@@ -983,52 +656,42 @@ const blogRouteMeta = publishedPosts.map((post) => ({
   },
 }));
 
-const routeManifestRoutes = [...baseRouteMeta, ...bookRouteMeta, ...blogRouteMeta].map((route) => {
-  const matchedSitemap = routes.find((entry) => entry.loc === route.loc);
-  const primaryImageUrl = absoluteUrl(route.image || "/og-image.png");
-  const catalogImage = KIMINOU_PHOTOS_BY_LOC.get(route.image);
+const routeManifestRoutes = [...baseRouteMeta, ...bookRouteMeta, ...blogRouteMeta].map(({ photo, mainEntity, schemaType, schema, ...route }) => {
+  const lastmod = routes.find((entry) => entry.loc === route.loc)?.lastmod;
+  const photoItem = KIMINOU_PHOTOS_BY_LOC.get(photo);
+  // The approved headshot is its own social card. Everything else gets a clay card
+  // drawn by scripts/generate-social-cards.mjs.
+  const card = photo === HEADSHOT ? socialCardPath(HEADSHOT) : cardPath(route.loc);
+  const primaryImage = absoluteUrl(photoItem ? photoItem.loc : photo || card);
+  const mainEntityId = mainEntity || schema?.["@id"];
   const webpageSchema = {
     "@context": "https://schema.org",
-    "@type": route.schemaType || "WebPage",
+    "@type": schemaType,
     "@id": `${absoluteUrl(route.loc)}#webpage`,
     url: absoluteUrl(route.loc),
     name: route.title,
     description: route.description,
-    image: primaryImageUrl,
-    thumbnailUrl: primaryImageUrl,
     primaryImageOfPage: {
       "@type": "ImageObject",
-      url: primaryImageUrl,
-      contentUrl: primaryImageUrl,
-      caption: catalogImage?.caption || route.description,
-      ...(catalogImage ? { width: catalogImage.width, height: catalogImage.height } : {}),
-      ...photoRights(primaryImageUrl),
+      url: primaryImage,
+      contentUrl: primaryImage,
+      ...(photoItem ? { caption: photoItem.caption, width: photoItem.width, height: photoItem.height } : {}),
+      ...photoRights(primaryImage),
     },
     isPartOf: { "@id": `${SITE_URL}/#website` },
     about: { "@id": `${SITE_URL}/#person` },
-    ...(route.schema?.["@id"] ? { mainEntity: { "@id": route.schema["@id"] } } : {}),
+    ...(mainEntityId ? { mainEntity: { "@id": mainEntityId } } : {}),
     inLanguage: "en-US",
-    ...(matchedSitemap?.lastmod ? { dateModified: matchedSitemap.lastmod } : {}),
+    ...(lastmod ? { dateModified: lastmod } : {}),
   };
-
   return {
     ...route,
     url: absoluteUrl(route.loc),
-    lastmod: matchedSitemap?.lastmod,
-    image: primaryImageUrl,
-    ...(catalogImage
-      ? {
-          imageWidth: catalogImage.width,
-          imageHeight: catalogImage.height,
-          imageType: "image/jpeg",
-          imageAlt: catalogImage.alt,
-          imagePath: catalogImage.loc,
-          ...(catalogImage.approved
-            ? { ogImage: absoluteUrl(socialCardPath(catalogImage.loc)), ogImageWidth: 1200, ogImageHeight: 630 }
-            : {}),
-        }
-      : {}),
-    schemas: [webpageSchema, ...(route.schema ? [route.schema] : [])],
+    lastmod,
+    image: primaryImage,
+    ogImage: absoluteUrl(card),
+    imageAlt: photo === HEADSHOT ? photoItem.alt : `${route.name}, on the website of Kiminou Knox`,
+    schemas: [webpageSchema, ...(schema ? [schema] : [])],
   };
 });
 
@@ -1062,17 +725,8 @@ for (const image of KIMINOU_IMAGE_ITEMS.filter((item) => item.approved || item.c
   }
 }
 
-for (const route of baseRouteMeta) {
-  if (route.image) {
-    addRouteImage(
-      route.loc,
-      KIMINOU_PHOTOS_BY_LOC.get(route.image) || {
-        loc: route.image,
-        title: route.title,
-        caption: route.description,
-      },
-    );
-  }
+for (const { loc, photo } of baseRouteMeta) {
+  if (photo) addRouteImage(loc, KIMINOU_PHOTOS_BY_LOC.get(photo));
 }
 
 for (const book of books) {
@@ -1128,8 +782,6 @@ Allow: /
 Disallow: /admin/
 Disallow: /api/
 
-# The splash page has an HTTP noindex rule; crawlers can read it.
-
 Sitemap: ${SITE_URL}/sitemap.xml
 Sitemap: ${SITE_URL}/image-sitemap.xml
 `;
@@ -1137,9 +789,9 @@ Sitemap: ${SITE_URL}/image-sitemap.xml
 const rssXml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>${xmlEscape(`${SITE_NAME} Journal`)}</title>
+    <title>${xmlEscape(`Essays by ${SITE_NAME}`)}</title>
     <link>${SITE_URL}/blog</link>
-    <description>${xmlEscape("Essays by Kiminou Knox on faith, identity, love, discipline, writing, and Black boy life.")}</description>
+    <description>${xmlEscape("Essays by Kiminou Knox on faith, love, basketball and growing up Black.")}</description>
     <language>en-us</language>
     <lastBuildDate>${now.toUTCString()}</lastBuildDate>
     <atom:link href="${SITE_URL}/rss.xml" rel="self" type="application/rss+xml" />
@@ -1161,7 +813,7 @@ ${publishedPosts
 
 const atomXml = `<?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
-  <title>${xmlEscape(`${SITE_NAME} Journal`)}</title>
+  <title>${xmlEscape(`Essays by ${SITE_NAME}`)}</title>
   <id>${SITE_URL}/blog</id>
   <link href="${SITE_URL}/blog" />
   <link href="${SITE_URL}/feed.xml" rel="self" type="application/atom+xml" />
@@ -1281,3 +933,7 @@ fs.writeFileSync(
   "utf8",
 );
 fs.writeFileSync(robotsPath, robotsTxt, "utf8");
+fs.writeFileSync(
+  path.join(siteRoot, "src", "content", "routeMeta.json"),
+  `${JSON.stringify(Object.fromEntries(routeManifestRoutes.map(({ loc, title, description }) => [loc, { title, description }])), null, 2)}\n`,
+);

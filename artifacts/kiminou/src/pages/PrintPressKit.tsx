@@ -1,13 +1,30 @@
-import { Helmet } from "react-helmet-async";
-import { AUTHOR_SHORT_BIO,AUTHOR_SEARCH_DESCRIPTION,CANONICAL_BOOK_TITLES,CATALOG_EDITION_NOTE,ATHLETIC_PROFILE,PUBLISHED_PUBLICATIONS,FORTHCOMING_PUBLICATIONS,RECENT_ACCEPTANCES } from "@/content/authorProfile";
-export default function PrintPressKit(){
-return <><Helmet><title>Official print-ready press kit | Kiminou Knox</title><meta name="robots" content="noindex,follow"/></Helmet><main id="main-content" className="print-press-kit bg-white text-neutral-900 p-6 sm:p-12 max-w-4xl mx-auto min-h-screen font-sans">
-<div className="no-print flex flex-wrap gap-4 items-center mb-8"><a href="/press" className="underline">Return to press</a><button onClick={()=>window.print()} className="bg-neutral-900 text-white px-5 py-3">Print / Save as PDF</button></div>
-<header className="border-b-2 border-amber-700 pb-6 flex gap-6 items-start"><div className="flex-1"><p className="uppercase text-xs tracking-[0.28em] text-amber-800">Official media kit</p><h1 className="font-serif text-5xl mt-3">Kiminou Knox</h1><p className="mt-4 text-sm">Author · Athlete · Host of KimYaps</p><p className="mt-3 text-xs">www.kiminouknox.com</p></div><img src="/photos/kiminou-knox/kiminou-knox-official-author-headshot-2026.jpg" alt="Official portrait of Kiminou Knox" className="w-28 sm:w-40 aspect-[3/4] object-cover"/></header>
-<section className="mt-8"><h2 className="font-serif text-2xl mb-3">Biography</h2><p className="leading-relaxed">{AUTHOR_SHORT_BIO}</p><p className="text-sm mt-3">{AUTHOR_SEARCH_DESCRIPTION}</p></section>
-<section className="mt-8"><h2 className="font-serif text-2xl mb-3">Official bibliography</h2><ol className="list-decimal pl-5 space-y-1 text-sm">{CANONICAL_BOOK_TITLES.map(t=><li key={t}>{t}</li>)}</ol><p className="text-xs mt-4">{CATALOG_EDITION_NOTE}</p></section>
-<section className="mt-8"><h2 className="font-serif text-2xl mb-3">Published &amp; featured</h2>{PUBLISHED_PUBLICATIONS.map(p=><article key={p.title+p.venue} className="border-b border-neutral-200 py-2 text-sm"><strong>{p.title}</strong> · {p.venue} · {p.date}{p.url&&<a className="block text-xs break-all text-amber-800" href={p.url}>{p.url}</a>}</article>)}</section>
-<section className="mt-8"><h2 className="font-serif text-2xl mb-3">Accepted &amp; forthcoming</h2>{FORTHCOMING_PUBLICATIONS.map(p=><p key={p.title} className="text-sm my-2">{p.title} · {p.venue} · Scheduled {p.date}</p>)}{RECENT_ACCEPTANCES.map(g=><article key={g.venue} className="my-3 text-sm"><strong>{g.venue}</strong> · Accepted {g.acceptedOn}; publication date pending<ul className="list-disc pl-5 mt-1">{g.titles.map(t=><li key={t}>{t}</li>)}</ul></article>)}</section>
-<section className="mt-8"><h2 className="font-serif text-2xl mb-3">Athletics</h2><p>{ATHLETIC_PROFILE.height} · {ATHLETIC_PROFILE.weightLbs} lbs (self-reported) · {ATHLETIC_PROFILE.position}</p><p>{ATHLETIC_PROFILE.highSchool}, class of {ATHLETIC_PROFILE.graduationYear}. College affiliation not announced.</p></section>
-<section className="mt-8 border-t border-amber-700 pt-5"><h2 className="font-serif text-2xl mb-3">Media &amp; booking</h2><p>Literary, press, speaking and athletic inquiries: <a href="https://www.kiminouknox.com/contact">www.kiminouknox.com/contact</a></p></section></main></>
+import { AUTHOR_SHORT_BIO, CANONICAL_BOOK_TITLES, CATALOG_EDITION_NOTE, FORTHCOMING_PUBLICATIONS, PUBLISHED_PUBLICATIONS, RECENT_ACCEPTANCES } from "@/content/authorProfile";
+import { MEASUREMENTS } from "@/content/athletics";
+import { formatDate } from "@/lib/format";
+import { KIMINOU_IMAGES } from "@/lib/kiminouMedia";
+
+export default function PrintPressKit() {
+  return (
+    <main id="main-content" className="mx-auto min-h-screen max-w-4xl bg-white p-6 sm:p-12 [&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:!text-2xl">
+      <div className="no-print mb-10 flex flex-wrap items-center gap-8 pl-2">
+        <button type="button" className="btn" onClick={() => window.print()}>Print / Save as PDF</button>
+        <a href="/press" className="link">Back to press</a>
+      </div>
+      <header className="flex items-start gap-6">
+        <div className="flex-1"><h1 className="!text-5xl">Kiminou Knox</h1><p className="mt-3">Author, athlete and host of KimYaps</p><p>www.kiminouknox.com</p></div>
+        <img src={KIMINOU_IMAGES.officialHeadshot.src} alt={KIMINOU_IMAGES.officialHeadshot.alt} width={1152} height={1536} className="w-28 sm:w-40" />
+      </header>
+      <section><h2>Biography</h2><p>{AUTHOR_SHORT_BIO}</p></section>
+      <section><h2>Books</h2><ol className="list-decimal pl-6">{CANONICAL_BOOK_TITLES.map((t) => <li key={t}>{t}</li>)}</ol><p className="small mt-3">{CATALOG_EDITION_NOTE}</p></section>
+      <section><h2>Published &amp; Featured</h2><ul className="space-y-2">{PUBLISHED_PUBLICATIONS.map((p) => <li key={p.title + p.venue}><strong>{p.title}</strong>, {p.venue}, {formatDate(p.date)}{p.url && <a className="small block break-all underline" href={p.url}>{p.url}</a>}</li>)}</ul></section>
+      <section><h2>Accepted &amp; Forthcoming</h2>
+        <ul className="space-y-2">
+          {FORTHCOMING_PUBLICATIONS.map((p) => <li key={p.title}><strong>{p.title}</strong>, {p.venue}, scheduled for {formatDate(p.date)}</li>)}
+          {RECENT_ACCEPTANCES.flatMap((g) => g.titles.map((t) => <li key={g.venue + t}><strong>{t}</strong>, {g.venue}, accepted {g.acceptedOn}, no publication date yet</li>))}
+        </ul>
+      </section>
+      <section><h2>Athletics</h2><p>{MEASUREMENTS.map((m) => `${m.label}: ${m.value}${m.note ? ` (${m.note})` : ""}`).join(". ")}. College not announced.</p></section>
+      <section><h2>Contact</h2><p>www.kiminouknox.com/contact</p></section>
+    </main>
+  );
 }

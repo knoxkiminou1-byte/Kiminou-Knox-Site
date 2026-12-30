@@ -1,149 +1,33 @@
-import { Helmet } from "react-helmet-async";
 import { Link } from "wouter";
-import { useState, useEffect } from "react";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import { Button } from "@/components/ui/button";
-import { ExternalLink } from "lucide-react";
-import { breadcrumbSchema, SITE_URL } from "@/lib/seo";
-
-interface Book {
-  id: string;
-  title: string;
-  subtitle: string;
-  year: number;
-  datePublished: string;
-  isbn: string;
-  cover: string;
-  description: string;
-  buyLinks: Record<string, string | null>;
-}
-
-// Only genuinely distinct published books appear in canonical books.json.
-// Do not hide an existing book in this view.
-const EXCLUDED_CATALOG_IDS = new Set<string>([]);
+import { Out, Page, PageHead } from "@/components/clay/kit";
+import { CATALOG_EDITION_NOTE } from "@/content/authorProfile";
+import { BOOKS, isChildrens, storesFor } from "@/lib/books";
+import { formatDate } from "@/lib/format";
 
 export default function Works() {
-  const [books, setBooks] = useState<Book[]>([]);
-
-  useEffect(() => {
-    fetch('/books.json')
-      .then(res => res.json())
-      .then((data: Book[]) => setBooks(data.filter(book => !EXCLUDED_CATALOG_IDS.has(book.id))))
-      .catch(err => console.error('Failed to load books:', err));
-  }, []);
-
-  const bookSchemas = books.map(book => {
-    const buyUrl = book.buyLinks?.amazon || book.buyLinks?.googleBooks || undefined;
-    return {
-      "@context": "https://schema.org",
-      "@type": "Book",
-      "@id": `${SITE_URL}/books/${book.id}#book`,
-      "url": `${SITE_URL}/books/${book.id}`,
-      "name": book.title,
-      "description": book.description,
-      "image": `${SITE_URL}${book.cover}`,
-      "author": { "@id": `${SITE_URL}/#person` },
-      ...(buyUrl ? { "workExample": { "@type": "Book", "url": buyUrl } } : {}),
-    };
-  });
-
   return (
-    <>
-      <Helmet>
-        <title>Books by Kiminou Knox | Ten-Book Bibliography &amp; Editions</title>
-        <meta name="description" content="Explore Kiminou Knox's official ten-book bibliography—eight regular books and two cartoon books—plus original and remastered editions." />
-        <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
-        <link rel="canonical" href="https://www.kiminouknox.com/works" />
-        
-        <meta property="og:type" content="website" />
-        <meta property="og:title" content="Books by Kiminou Knox | Ten-Book Bibliography &amp; Editions" />
-        <meta property="og:description" content="The official ten-book bibliography: eight regular books, two cartoon books, and their cataloged editions." />
-        <meta property="og:url" content="https://www.kiminouknox.com/works" />
-        <meta property="og:image" content="https://www.kiminouknox.com/og/works.jpg" />
-        
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Books by Kiminou Knox | Ten-Book Bibliography &amp; Editions" />
-        <meta name="twitter:description" content="The official ten-book bibliography: eight regular books, two cartoon books, and their cataloged editions." />
-        <meta name="twitter:image" content="https://www.kiminouknox.com/og/works.jpg" />
-        <script type="application/ld+json">
-          {JSON.stringify(
-            breadcrumbSchema([
-              { name: "Home", url: SITE_URL },
-              { name: "Works", url: `${SITE_URL}/works` },
-            ]),
-          )}
-        </script>
-        
-        {bookSchemas.map((schema, index) => (
-          <script key={index} type="application/ld+json">
-            {JSON.stringify(schema)}
-          </script>
-        ))}
-      </Helmet>
-
-      <Header />
-
-      <main id="main-content" className="min-h-screen bg-background pt-32 pb-20">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <div className="mb-16 text-center">
-            <h1 className="text-5xl lg:text-6xl font-serif font-bold mb-6 text-foreground" data-testid="works-heading">
-              Works
-            </h1>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              The official catalog records for ten published books—eight regular books and two cartoon books—plus their original and remastered editions.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {books.map((book) => (
-              <div 
-                key={book.id}
-                className="bg-card border border-border rounded-lg overflow-hidden hover:shadow-xl transition-all duration-300 group"
-                data-testid={`book-card-${book.id}`}
-              >
-                <div className="aspect-[3/4] bg-muted overflow-hidden">
-                  <img
-                    src={book.cover}
-                    alt={`${book.title} book cover`}
-                    width={480}
-                    height={640}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                </div>
-                <div className="p-6">
-                  <h2 className="text-2xl font-serif font-bold mb-2 text-foreground" data-testid={`book-title-${book.id}`}>
-                    <Link href={`/books/${book.id}`} className="hover:underline underline-offset-4">
-                      {book.title}
-                    </Link>
-                  </h2>
-                  <p className="text-sm text-muted-foreground mb-4 italic">
-                    {book.subtitle}
-                  </p>
-                  <p className="text-sm text-muted-foreground mb-4">
-                    {book.year}
-                  </p>
-              {book.buyLinks.amazon && (
-                <Button
-                  variant="default"
-                  className="w-full"
-                  onClick={() => window.open(book.buyLinks.amazon ?? undefined, '_blank')}
-                      data-testid={`buy-button-${book.id}`}
-                    >
-                      <ExternalLink className="w-4 h-4 mr-2" />
-                      View Book
-                    </Button>
-                  )}
-                </div>
+    <Page>
+      <PageHead title="Full bibliography" prop="pencil">
+        <p>Every book with its publication date, ISBN and where to buy it. For covers and descriptions, go to <Link href="/books">Books</Link>.</p>
+      </PageHead>
+      <div className="wrap pb-16">
+        <ol className="space-y-8">
+          {BOOKS.map((book) => (
+            <li key={book.id} data-testid={`book-card-${book.id}`} className="grid gap-x-10 gap-y-1 md:grid-cols-[1.4fr_1fr]">
+              <div>
+                <h2 className="!text-2xl"><Link href={`/books/${book.id}`} className="hover:underline">{book.title}</Link></h2>
+                {book.subtitle && <p className="soft">{book.subtitle}</p>}
               </div>
-            ))}
-          </div>
-        </div>
-      </main>
-
-      <Footer />
-    </>
+              <div>
+                <p>{isChildrens(book) ? "Children's book" : "Poetry"}. {formatDate(book.datePublished)}.{book.isbn && ` ISBN ${book.isbn}.`}</p>
+                <p className="flex flex-wrap gap-x-5">{storesFor(book).map((s) => <Out key={s.key} href={s.url}>{s.name}</Out>)}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <h2 className="mt-16 !text-2xl">About editions</h2>
+        <p className="mt-3 max-w-2xl">{CATALOG_EDITION_NOTE}</p>
+      </div>
+    </Page>
   );
 }

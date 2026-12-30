@@ -1,676 +1,106 @@
-import { useRef, useState, useEffect } from "react";
-import { Helmet } from "react-helmet-async";
-import { motion, useInView, useScroll, useTransform, AnimatePresence } from "framer-motion";
 import { Link } from "wouter";
-import { Trophy, Mic, Users, ExternalLink, ChevronDown, Play } from "lucide-react";
-import Header from "@/components/Header";
+import Anatomy from "@/components/Anatomy";
 import FamilyDirectory from "@/components/FamilyDirectory";
 import OfficialBiography from "@/components/OfficialBiography";
-import Footer from "@/components/Footer";
-import TypewriterConfessional from "@/components/LuxuryFX/TypewriterConfessional";
-import GlitchHeading from "@/components/LuxuryFX/GlitchHeading";
-import GoldUnmask from "@/components/LuxuryFX/GoldUnmask";
+import { H2, Out, Page, PageHead, Photo, Prop, Slab } from "@/components/clay/kit";
+import { ATHLETIC_PROFILE } from "@/content/authorProfile";
 import { KIMINOU_IMAGES } from "@/lib/kiminouMedia";
-import { breadcrumbSchema, SITE_SOCIAL_LINKS, SITE_URL } from "@/lib/seo";
-import { AUTHOR_SHORT_BIO, CANONICAL_BOOKS, CATALOG_EDITION_NOTE, ATHLETIC_PROFILE } from "@/content/authorProfile";
+import { SITE_SOCIAL_LINKS } from "@/lib/seo";
 
-const CHAPTERS = [
-  { id: "portrait", label: "Profile" },
-  { id: "lineage", label: "Lineage" },
-  { id: "literary", label: "Literary Work" },
-  { id: "faith", label: "Faith & Mind" },
-  { id: "athletics", label: "Athletics" },
-  { id: "leadership", label: "Leadership" },
-  { id: "universe", label: "The Universe" },
-  { id: "connect", label: "Connect" },
-];
-
-const CREDENTIALS = [
-  { label: "10×", sub: "Published Books" },
-  { label: "Poet", sub: "Primary Craft" },
-  { label: "Athlete", sub: "Multi-Sport" },
-  { label: "AAFC", sub: "Director" },
-  { label: "6'7\"", sub: "On The Court" },
-  { label: "EPA", sub: "East Palo Alto" },
-];
-
-const SOCIAL_LINKS = [
-  ...SITE_SOCIAL_LINKS.map(({ label, href }) => ({ name: label, url: href })),
-  { name: "MaxPreps", url: "https://www.maxpreps.com/ca/concord/ygnacio-valley-wolves/athletes/kiminou-knox/?careerid=3flsq42m4bpcc" },
-  { name: "NCSA", url: "https://www.ncsasports.org/mens-basketball-recruiting/california/concord/ygnacio-valley-high-school/kiminou-knox" },
-  { name: "Prep Hoops", url: "https://prephoops.com/player/kiminou-knox/" },
-];
-
-const BOOKS = CANONICAL_BOOKS.map(({ title, description, cover }) => ({ title, desc: description, cover }));
-
-const PULL_QUOTES: { text: string; author: string; source?: string }[] = [
-  {
-    text: "Every crown weighs heavy on a head that knows the price of being loved for what you own.",
-    author: "Kiminou Knox",
-    source: "The Spirit of Solomon",
-  },
-  {
-    text: "Not everything that is faced can be changed, but nothing can be changed until it is faced.",
-    author: "James Baldwin",
-  },
-  {
-    text: "Wear your skin like the crown it is. Speak your truth like the prophecy it is. Love yourself like the revolution it is.",
-    author: "Kiminou Knox",
-    source: "Poems from a Black Boy",
-  },
-];
-
-function useActiveChapter() {
-  const [active, setActive] = useState("portrait");
-  useEffect(() => {
-    const ids = CHAPTERS.map(c => c.id);
-    const observers: IntersectionObserver[] = [];
-    ids.forEach(id => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      const obs = new IntersectionObserver(
-        ([entry]) => { if (entry.isIntersecting) setActive(id); },
-        { rootMargin: "-35% 0px -55% 0px" }
-      );
-      obs.observe(el);
-      observers.push(obs);
-    });
-    return () => observers.forEach(o => o.disconnect());
-  }, []);
-  return active;
-}
-
-function StatBar({ label, value, pct, index }: { label: string; value: string; pct: number; index: number }) {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-60px" });
-  return (
-    <div ref={ref}>
-      <div className="flex justify-between text-xs mb-2">
-        <span className="uppercase tracking-[0.2em] text-white/58">{label}</span>
-        <span className="text-amber-300/80 font-medium">{value}</span>
-      </div>
-      <div className="h-px bg-white/8">
-        <motion.div
-          className="h-full bg-gradient-to-r from-amber-400/60 to-amber-300/30"
-          initial={{ width: "0%" }}
-          animate={inView ? { width: `${pct}%` } : {}}
-          transition={{ duration: 1.2, delay: index * 0.12, ease: [0.25, 0.46, 0.45, 0.94] }}
-        />
-      </div>
-    </div>
-  );
-}
-
-function Reveal({ children, delay = 0, className = "" }: { children: React.ReactNode; delay?: number; className?: string }) {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-60px" });
-  return (
-    <motion.div ref={ref} initial={{ opacity: 0, y: 40 }} animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.85, delay, ease: [0.25, 0.46, 0.45, 0.94] }} className={className}>
-      {children}
-    </motion.div>
-  );
-}
-
-function PullQuote({ quote, delay = 0 }: { quote: { text: string; author: string; source?: string }; delay?: number }) {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-80px" });
-  return (
-    <motion.div ref={ref} initial={{ opacity: 0, scale: 0.96 }} animate={inView ? { opacity: 1, scale: 1 } : {}}
-      transition={{ duration: 1, delay, ease: [0.25, 0.46, 0.45, 0.94] }}
-      className="relative py-16 md:py-24 border-y border-amber-400/15 my-16 overflow-hidden">
-      <span className="absolute -top-8 left-0 font-serif text-[10rem] leading-none text-amber-400/8 select-none pointer-events-none">"</span>
-      <p className="font-serif text-2xl md:text-3xl lg:text-4xl font-light text-white/85 leading-relaxed italic max-w-4xl relative z-10">
-        {quote.text}
-      </p>
-      <div className="mt-8 flex items-center gap-4">
-        <div className="w-8 h-px bg-amber-400/50" />
-        <p className="text-xs uppercase tracking-[0.25em] text-amber-400/75">
-          {quote.author}{quote.source && <span className="text-white/55 normal-case not-italic tracking-normal font-sans ml-2">· {quote.source}</span>}
-        </p>
-      </div>
-    </motion.div>
-  );
-}
-
-function TreeNode({ role, name, delay = 0, center = false, featured = false }: {
-  role: string; name: string; delay?: number; center?: boolean; featured?: boolean;
-}) {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-60px" });
-  return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 16 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.6, delay, ease: [0.25, 0.46, 0.45, 0.94] }}
-      className={`${center ? "w-full max-w-56" : "w-full max-w-48 min-w-0 justify-self-center"} ${featured ? "border-amber-400/60 bg-amber-400/5" : "border-white/12 bg-black"} border px-4 py-3 text-center relative`}
-    >
-      {featured && (
-        <div className="absolute -inset-px border border-amber-400/30 pointer-events-none" />
-      )}
-      <p className={`text-[9px] uppercase tracking-[0.3em] mb-1.5 ${featured ? "text-amber-400" : "text-amber-400/69"}`}>
-        {role}
-      </p>
-      <p className={`font-serif leading-snug ${featured ? "text-base text-amber-100" : "text-sm text-white/80"}`}>
-        {name}
-      </p>
-    </motion.div>
-  );
-}
-
-function SectionHeading({ eyebrow, title }: { eyebrow: string; title: string }) {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-60px" });
-  return (
-    <motion.div ref={ref} initial={{ opacity: 0, y: 32 }} animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.7, ease: [0.25, 0.46, 0.45, 0.94] }} className="mb-12">
-      <p className="text-xs uppercase tracking-[0.45em] text-amber-400/72 mb-4 font-medium">{eyebrow}</p>
-      <GlitchHeading as="h2" className="font-serif text-4xl md:text-5xl font-light text-white leading-tight">{title}</GlitchHeading>
-      <div className="w-12 h-px bg-amber-400/50 mt-6" />
-    </motion.div>
-  );
+function Person({ role, name }: { role: string; name: string }) {
+  return <li className="slab !border-[18px] text-center"><p className="soft small">{role}</p><p className="font-display text-xl leading-tight">{name}</p></li>;
 }
 
 export default function Author() {
-  const active = useActiveChapter();
-  const heroRef = useRef<HTMLElement>(null);
-  const { scrollY } = useScroll();
-  const heroBgY = useTransform(scrollY, [0, 700], [0, 140]);
-  const heroOpacity = useTransform(scrollY, [0, 500], [1, 0]);
-  const [hoveredBook, setHoveredBook] = useState<number | null>(null);
-
   return (
-    <>
-      <Helmet>
-        <title>Kiminou Knox | Author Profile</title>
-        <meta name="description" content={AUTHOR_SHORT_BIO} />
-        <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
-        <link rel="canonical" href="https://www.kiminouknox.com/author" />
-        <meta property="og:type" content="profile" />
-        <meta property="og:url" content="https://www.kiminouknox.com/author" />
-        <meta property="og:title" content="Kiminou Knox | Author Profile" />
-        <meta property="og:description" content="Author and poet with ten published books. Bay Area raised. Creator of the Black Boy Lie universe." />
-        <meta property="og:image" content={`${SITE_URL}${KIMINOU_IMAGES.officialHeadshot.src}`} />
-        <meta property="og:site_name" content="Kiminou Knox" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:site" content="@KnoxKiminou" />
-        <meta name="twitter:creator" content="@KnoxKiminou" />
-        <meta name="twitter:title" content="Kiminou Knox | Author Profile" />
-        <meta name="twitter:description" content="Poet and author of ten books. Bay Area raised. Creator of the Black Boy Lie universe." />
-        <meta name="twitter:image" content={`${SITE_URL}${KIMINOU_IMAGES.officialHeadshot.src}`} />
-        <script type="application/ld+json">
-          {JSON.stringify(
-            breadcrumbSchema([
-              { name: "Home", url: SITE_URL },
-              { name: "Author", url: `${SITE_URL}/author` },
-            ]),
-          )}
-        </script>
-        <script type="application/ld+json">
-          {JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "ImageObject",
-            "@id": `${SITE_URL}/author#portrait`,
-            url: `${SITE_URL}${KIMINOU_IMAGES.officialHeadshot.src}`,
-            name: KIMINOU_IMAGES.officialHeadshot.title,
-            caption: KIMINOU_IMAGES.officialHeadshot.caption,
-            about: { "@id": `${SITE_URL}/#person` },
-            width: KIMINOU_IMAGES.officialHeadshot.width,
-            height: KIMINOU_IMAGES.officialHeadshot.height,
-          })}
-        </script>
-        <script type="application/ld+json">
-          {JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "ProfilePage",
-            "@id": `${SITE_URL}/author#profilepage`,
-            url: `${SITE_URL}/author`,
-            name: "Kiminou Knox | Author Profile",
-            about: { "@id": `${SITE_URL}/#person` },
-            mainEntity: { "@id": `${SITE_URL}/#person` },
-          })}
-        </script>
-      </Helmet>
+    <Page>
+      <PageHead title="Who is Kiminou Knox?" set="street" morning act="wave">
+        <p>A poet who hoops, hosts a podcast, and helps run a youth organization. The longer answer starts with family.</p>
+      </PageHead>
+      <section id="portrait" className="wrap grid items-start gap-12 pt-12 md:grid-cols-[1fr_.7fr]">
+        <OfficialBiography />
+        <Photo image={KIMINOU_IMAGES.officialHeadshot} sizes="(min-width: 768px) 440px, 90vw" className="w-full max-w-md" />
+      </section>
 
-      <div className="min-h-screen bg-black text-white">
-        <Header />
-
-        {/* ─── CINEMATIC HERO ─────────────────────────────── */}
-        <section ref={heroRef} className="relative min-h-screen flex items-end overflow-hidden">
-          {/* Parallax photo */}
-          <motion.div
-            className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-            style={{ backgroundImage: `url('${KIMINOU_IMAGES.officialHeadshot.src}')`, y: heroBgY, scale: 1.08 }}
-          />
-          {/* Gradient overlays */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/20" />
-          <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-transparent to-black/20" />
-
-          {/* Floating credential chips */}
-          <motion.div className="hidden lg:flex absolute top-40 right-16 flex-col gap-3 z-20"
-            initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 1, delay: 1.2, ease: [0.25, 0.46, 0.45, 0.94] }}>
-            {CREDENTIALS.map((c, i) => (
-              <motion.div key={c.label}
-                className="bg-black/60 backdrop-blur-md border border-amber-400/25 px-4 py-2 text-right"
-                initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 1.4 + i * 0.1, duration: 0.5 }}
-                whileHover={{ borderColor: "rgba(251,191,36,0.6)", x: -4 }}>
-                <div className="font-serif text-xl text-amber-300 font-light leading-none">{c.label}</div>
-                <div className="text-[10px] uppercase tracking-[0.25em] text-white/58 mt-0.5">{c.sub}</div>
-              </motion.div>
-            ))}
-          </motion.div>
-
-          {/* Hero content */}
-          <motion.div className="relative z-10 max-w-6xl mx-auto px-6 lg:px-10 pb-20 md:pb-32 w-full"
-            style={{ opacity: heroOpacity }}>
-            <motion.p className="text-xs uppercase tracking-[0.55em] text-amber-400/75 mb-6"
-              initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.3 }}>
-              Author Profile
-            </motion.p>
-            <motion.h1
-              className="font-serif font-light leading-none mb-6"
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-              transition={{ duration: 0.5, delay: 0.5 }}>
-              <span className="block text-6xl md:text-8xl lg:text-[9rem] text-white"
-                style={{ textShadow: "0 4px 40px rgba(0,0,0,0.9)" }}>
-                {"Kiminou".split("").map((l, i) => (
-                  <motion.span key={i} className="inline-block"
-                    initial={{ opacity: 0, y: 60 }} animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.8, delay: 0.6 + i * 0.06, ease: [0.215, 0.61, 0.355, 1] }}>
-                    {l}
-                  </motion.span>
-                ))}
-              </span>
-              <span className="block text-6xl md:text-8xl lg:text-[9rem] text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-300"
-                style={{ filter: "drop-shadow(0 4px 24px rgba(251,191,36,0.4))" }}>
-                {"Knox".split("").map((l, i) => (
-                  <motion.span key={i} className="inline-block"
-                    initial={{ opacity: 0, y: 60 }} animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.8, delay: 1.05 + i * 0.07, ease: [0.215, 0.61, 0.355, 1] }}>
-                    {l}
-                  </motion.span>
-                ))}
-              </span>
-            </motion.h1>
-
-            <motion.div className="w-20 h-px bg-gradient-to-r from-amber-400 to-transparent mb-8"
-              initial={{ scaleX: 0 }} animate={{ scaleX: 1 }}
-              transition={{ duration: 1.2, delay: 1.6 }} style={{ transformOrigin: "left" }} />
-
-            <motion.p
-              className="font-serif text-xl md:text-2xl text-white/70 font-light max-w-2xl leading-relaxed"
-              initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.9, delay: 1.7 }}>
-              Bay Area raised poet, author, athlete, and host of KimYaps. Author of ten published books and creator of the Black Boy Lie universe.
-            </motion.p>
-
-            <motion.div className="flex flex-wrap gap-3 mt-8"
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-              transition={{ delay: 2 }}>
-              {["Author", "Poet", "Athlete", "Director", "Podcaster"].map((tag, i) => (
-                <motion.span key={tag}
-                  className="px-4 py-1.5 border border-white/15 text-xs uppercase tracking-[0.2em] text-white/62 hover:border-amber-400/50 hover:text-amber-300 transition-all duration-300 cursor-default"
-                  initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 2.1 + i * 0.08 }}>
-                  {tag}
-                </motion.span>
-              ))}
-            </motion.div>
-          </motion.div>
-
-          {/* Scroll cue */}
-          <motion.div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20"
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2.5 }}>
-            <motion.div animate={{ y: [0, 8, 0] }} transition={{ duration: 2, repeat: Infinity }}>
-              <ChevronDown className="w-6 h-6 text-white/55" />
-            </motion.div>
-          </motion.div>
-        </section>
-
-
-        <main id="main-content" className="max-w-5xl mx-auto px-6 lg:px-10">
-
-          {/* ─── PULL QUOTE 1 ───────────────────────────────── */}
-          {/* Biography precedes quotations. */}
-
-          <section id="portrait" className="py-20 scroll-mt-16">
-            <SectionHeading eyebrow="Official Portrait" title="Author and Athlete" />
-            <Reveal>
-              <div className="grid md:grid-cols-[0.9fr_1.1fr] gap-8 items-stretch border border-white/8 bg-white/[0.025] p-4 md:p-6">
-                <div className="relative min-h-[440px] overflow-hidden bg-white/[0.03]">
-                  <img
-                    src="/photos/kiminou-knox/kiminou-knox-official-author-headshot-2026.jpg"
-                    alt="Kiminou Knox official author headshot"
-                    loading="lazy"
-                    decoding="async"
-                    className="absolute inset-0 w-full h-full object-cover"
-                  />
-                </div>
-                <div className="flex flex-col justify-center p-4 md:p-8">
-                  <p className="text-[10px] uppercase tracking-[0.4em] text-amber-400/72 mb-5">Press Image</p>
-                  <h2 className="font-serif text-3xl md:text-4xl font-light text-white mb-5">Official Biography</h2>
-                  <div className="text-white/75 text-base"><OfficialBiography /></div>
-                </div>
-              </div>
-            </Reveal>
-          </section>
-
-          {/* ─── LINEAGE ────────────────────────────────────── */}
-          <section id="lineage" className="py-20 scroll-mt-16">
-            <SectionHeading eyebrow="Roots & Inheritance" title="Early Life and Lineage" />
-
-            <Reveal>
-              <p className="max-w-3xl text-white/75 leading-relaxed mb-10">
-                The Knox–McNair family includes generations of clergy, educators, artists and community leaders. The chart traces Kiminou's maternal ancestry through the documented McNair line and his family-confirmed Knox line.
-              </p>
-              <div data-testid="maternal-family-tree" className="mx-auto max-w-xl flex flex-col items-center gap-0">
-                <p className="mb-4 text-xs uppercase tracking-[0.22em] text-amber-300">Great-grandparents · McNair branch</p>
-                <div className="grid grid-cols-[minmax(0,1fr)_24px_minmax(0,1fr)] items-center w-full max-w-md">
-                  <TreeNode role="Great-grandfather" name="Rev. Elisha Bonaparte McNair" />
-                  <div className="h-px bg-amber-400/50" aria-hidden="true" />
-                  <TreeNode role="Great-grandmother" name="Sarah Lee Williams McNair" delay={0.1} />
-                </div>
-                <div className="relative h-12 w-full max-w-md" aria-hidden="true">
-                  <div className="absolute left-1/2 top-0 h-5 w-px bg-amber-400/50" />
-                  <div className="absolute left-[calc(25%-6px)] right-1/2 top-5 h-px bg-amber-400/50" />
-                  <div className="absolute left-[calc(25%-6px)] top-5 bottom-0 w-px bg-amber-400/50" />
-                </div>
-                <div className="w-full max-w-md grid grid-cols-[minmax(0,1fr)_24px_minmax(0,1fr)] items-center relative">
-                  <TreeNode role="Maternal grandmother" name="Dr. Faye McNair-Knox" delay={0.2} />
-                  <div className="h-px bg-amber-400/50" aria-hidden="true" />
-                  <TreeNode role="Maternal grandfather" name="Ronald Knox" delay={0.25} />
-                </div>
-                <div className="w-px h-10 bg-amber-400/50" aria-hidden="true" />
-                <TreeNode role="Mother" name="RaShida Knox" delay={0.3} center />
-                <div className="w-px h-10 bg-amber-400/50" aria-hidden="true" />
-                <TreeNode role="Son" name="Kiminou Knox" delay={0.4} center featured />
-              </div>
-              <p className="mt-6 text-sm text-white/65 text-center">Elisha and Sarah Lee were Faye's parents. Faye and Ronald are RaShida's parents; RaShida is Kiminou's mother.</p>
-              <div className="mt-12 grid gap-5 md:grid-cols-2" data-testid="family-archive-branches">
-                <details open className="border border-white/12 p-6">
-                  <summary className="font-serif text-xl text-amber-100 mb-3 cursor-pointer">McNair branch</summary>
-                  <p className="text-sm text-white/75 leading-relaxed">Rev. Elisha Bonaparte McNair served as an American military chaplain in postwar Germany. Dr. Faye McNair-Knox became a scholar and executive director of One East Palo Alto.</p>
-                  <p className="mt-4 text-sm text-white/65">Faye's siblings named in family memorials: Joseph DeWitt McNair, Teirrah McNair, CorAnn Withers and Joyce Kolheim McNair.</p>
-                  <details className="mt-4 border-t border-white/10 pt-4"><summary className="cursor-pointer text-amber-200">Elisha &amp; Sarah Lee</summary><p className="mt-3 text-white/70 text-sm">Family records identify Elisha as a minister and American military chaplain in postwar Germany, and Sarah Lee as a teacher. Their daughter Faye was born in Munich in 1950. The family archive cites Martha Stark's 1949 account, reprinted in Remapping Black Germany.</p></details>
-                  <details className="mt-4 border-t border-white/10 pt-4"><summary className="cursor-pointer text-amber-200">Dr. Faye McNair-Knox</summary><p className="mt-3 text-white/70 text-sm">Scholar and former executive director of One East Palo Alto. Her published memorial names her siblings and descendants.</p></details>
-                </details>
-                <details className="border border-white/12 p-6">
-                  <summary className="font-serif text-xl text-amber-100 mb-3 cursor-pointer">Knox &amp; connected branches</summary>
-                  <p className="text-sm text-white/75 leading-relaxed">Ronald Knox's sister was Estella Mavis Knox. Faye's daughters include RaShida Knox, Halili Knox and Muisi-Kongo Malonga. Kiminou and Matsoua Malonga are named among her grandsons.</p>
-                  <details className="mt-4 border-t border-white/10 pt-4"><summary className="cursor-pointer text-amber-200">RaShida Knox</summary><p className="mt-3 text-white/70 text-sm">Mother of Kiminou and daughter of Ronald and Faye. Her recorded interviews contributed to longitudinal linguistic research in East Palo Alto. Kiminou's collection 7.16.74: An Ode to Rashida is dedicated to her.</p><Link href="/books/7-16-74-an-ode-to-rashida" className="mt-3 inline-block text-sm text-amber-300 underline">View the book</Link></details>
-                  <details className="mt-4 border-t border-white/10 pt-4"><summary className="cursor-pointer text-amber-200">Halili and Muisi-Kongo</summary><p className="mt-3 text-white/70 text-sm">Halili Knox is a performer and broadcaster. Muisi-Kongo Malonga works in dance and is the daughter of Faye and Malonga Casquelourd.</p></details>
-                  <p className="mt-4 text-sm text-white/65">Earlier Knox ancestry and other extended relationships are still being researched.</p>
-                </details>
-              </div>
-              <FamilyDirectory />
-              <p className="mt-6 text-xs leading-relaxed text-white/55">Sources: family-confirmed genealogy, Dr. Faye McNair-Knox's published memorial, Estella Mavis Knox's obituary and the 2023 Dancers' Group family interview. Paternal ancestry is outside the scope of this chart.</p>
-            </Reveal>
-          </section>
-
-          {/* ─── PULL QUOTE 2 ───────────────────────────────── */}
-          <PullQuote quote={PULL_QUOTES[1]} delay={0.1} />
-
-          {/* ─── LITERARY WORK ──────────────────────────────── */}
-          <section id="literary" className="py-20 scroll-mt-16">
-            <SectionHeading eyebrow="Ten Published Books" title="Literary Work & Themes" />
-            <div className="space-y-5 max-w-3xl text-white/75 text-lg leading-relaxed">
-              <p>Knox writes poetry and children's literature. His poetry follows the interior lives of Black boys and men through faith, friendship, grief, love and family.</p>
-              <p>His journal appearances and forthcoming poems are recorded in the literary archive.</p>
-              <Link href="/press" className="inline-block text-amber-300 underline underline-offset-4">Read the publication record</Link>
-            </div>
-          </section>
-
-          {/* ─── PULL QUOTE 3 ───────────────────────────────── */}
-          {/* Unverified author quotations omitted. */}
-
-          {/* ─── TYPEWRITER CONFESSIONAL ─────────────────────── */}
-          {/* Literary work is presented directly above. */}
-
-          {/* ─── FAITH & MENTAL HEALTH ──────────────────────── */}
-          <section id="faith" className="py-20 scroll-mt-16">
-            <SectionHeading eyebrow="Interior Life" title="Faith, Masculinity & Mental Health" />
-            <div className="grid lg:grid-cols-3 gap-8">
-              {[
-                {
-                  icon: "✦",
-                  title: "Faith",
-                  desc: "Raised within the Black church, Knox carries Christianity as a lived framework for wrestling with doubt, desire, discipline, and grace. His work faces spiritual confusion head-on, asking hard questions without rushing to easy answers.",
-                },
-                {
-                  icon: "◈",
-                  title: "Masculinity",
-                  desc: "Masculinity, in his pages, is something to be interrogated and rebuilt, not merely inherited. He writes about boys taught to be durable before they are allowed to be gentle, and about men who must learn how to name what hurts.",
-                },
-                {
-                  icon: "◇",
-                  title: "Mental Health",
-                  desc: "Mental health is not a side topic in his work; it is central. Knox makes space for therapy, breakdown, loneliness, and recovery, insisting that serious literature for Black boys must also be serious about their psychological well-being.",
-                },
-              ].map((item, i) => (
-                <Reveal key={i} delay={i * 0.15}>
-                  <div className="relative p-8 bg-gradient-to-b from-white/[0.03] to-transparent border border-white/8 hover:border-amber-400/20 transition-all duration-500 group h-full">
-                    <span className="text-amber-400/66 text-3xl font-serif mb-6 block group-hover:text-amber-400/75 transition-colors duration-500">
-                      {item.icon}
-                    </span>
-                    <h3 className="font-serif text-2xl text-white mb-4">{item.title}</h3>
-                    <p className="text-white/62 leading-relaxed text-[15px]">{item.desc}</p>
-                  </div>
-                </Reveal>
-              ))}
-            </div>
-
-            {/* KimYaps Podcast */}
-            <Reveal delay={0.2} className="mt-16">
-              <div className="border border-white/8 p-8 md:p-12 hover:border-amber-400/20 transition-colors duration-500">
-                <div className="flex flex-col md:flex-row gap-8 items-start">
-                  <div className="flex-shrink-0">
-                    <div className="w-16 h-16 rounded-full bg-amber-400/10 border border-amber-400/30 flex items-center justify-center">
-                      <Play className="w-6 h-6 text-amber-400 ml-1" />
-                    </div>
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-xs uppercase tracking-[0.35em] text-amber-400/72 mb-3">Podcast</p>
-                    <h3 className="font-serif text-3xl text-white mb-4">KimYaps</h3>
-                    <p className="text-white/63 leading-relaxed max-w-2xl">
-                      KimYaps is where I explore literature, psychology, philosophy and faith.
-                    </p>
-                    <a href="https://open.spotify.com/show/4TB8QKI52yaGIFDOCCkrYg?si=743c2b2226084348"
-                      target="_blank" rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 mt-6 text-xs uppercase tracking-[0.25em] text-amber-300 hover:text-amber-200 transition-colors group">
-                      Listen on Spotify
-                      <ExternalLink className="w-3 h-3 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </Reveal>
-          </section>
-
-          {/* ─── ATHLETICS ──────────────────────────────────── */}
-          <section id="athletics" className="py-20 scroll-mt-16">
-            <SectionHeading eyebrow="Ygnacio Valley · Class of 2025" title="Athletics & Discipline" />
-            <div className="grid md:grid-cols-2 gap-16 items-center">
-              <Reveal>
-                <p className="text-white/65 text-lg leading-relaxed mb-6">
-                  Knox played basketball and football during high school, including seasons at Cristo Rey De La Salle, Bishop O'Dowd and Ygnacio Valley. He graduated from Ygnacio Valley in 2025.
-                </p>
-                <p className="text-white/65 text-lg leading-relaxed">
-                  His athletic profile includes recruiting links, past honors and contact information for coaches. No college affiliation has been announced.
-                </p>
-                <Link href="/sports">
-                  <motion.span className="inline-flex items-center gap-2 mt-8 text-xs uppercase tracking-[0.3em] text-amber-300 hover:text-amber-200 transition-colors cursor-pointer group"
-                    whileHover={{ x: 4 }}>
-                    View Athletic Profile
-                    <span className="group-hover:translate-x-1 transition-transform duration-300">→</span>
-                  </motion.span>
-                </Link>
-              </Reveal>
-
-              <Reveal delay={0.15}>
-                <div className="space-y-3">
-                  {[
-                    { label: "Height", value: "6'7\"", pct: 92 },
-                    { label: "Weight (self-reported)", value: `${ATHLETIC_PROFILE.weightLbs} lbs`, pct: 78 },
-                    { label: "Position", value: "F / C", pct: 85 },
-                    { label: "Sports", value: "Basketball · Football", pct: 100 },
-                  ].map((stat, i) => (
-                    <StatBar key={i} label={stat.label} value={stat.value} pct={stat.pct} index={i} />
-                  ))}
-                </div>
-              </Reveal>
-            </div>
-          </section>
-
-          {/* ─── LEADERSHIP ─────────────────────────────────── */}
-          <section id="leadership" className="py-20 scroll-mt-16">
-            <SectionHeading eyebrow="Institutions & Impact" title="Leadership & Youth Development" />
-            <div className="grid md:grid-cols-2 gap-8 mb-16">
-              {[
-                {
-                  org: "The TeeShirtTeens",
-                  role: "Founder",
-                  desc: "A serious developmental platform for youth, helping them convert expression into opportunity and raw vision into documented, transferable work.",
-                },
-                {
-                  org: "Artists and Athletes For Change",
-                  role: "Director (AAFC)",
-                  desc: "Uniting creatives and athletes to make meaningful community impact, refusing to treat young creators as content or spectacle.",
-                },
-              ].map((item, i) => (
-                <Reveal key={i} delay={i * 0.15}>
-                  <div className="group p-8 border border-white/8 hover:border-amber-400/25 transition-all duration-500 relative overflow-hidden">
-                    <motion.div className="absolute inset-0 bg-gradient-to-br from-amber-400/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                    <p className="text-[10px] uppercase tracking-[0.35em] text-amber-400/69 mb-3 relative z-10">{item.role}</p>
-                    <h3 className="font-serif text-2xl text-white mb-4 relative z-10">{item.org}</h3>
-                    <p className="text-white/62 leading-relaxed relative z-10">{item.desc}</p>
-                  </div>
-                </Reveal>
-              ))}
-            </div>
-
-            <Reveal delay={0.2}>
-              <div className="border-l-2 border-amber-400/30 pl-8 py-2">
-                <p className="font-serif text-xl text-white/75 leading-relaxed italic">
-                  "Under his leadership, these initiatives refuse to treat young creators and athletes as content or spectacle. Instead, they invest in them as whole people, offering pathways, mentorship, and accountability that translate creativity and discipline into something durable and real."
-                </p>
-              </div>
-            </Reveal>
-          </section>
-        </main>
-
-        {/* ─── THE UNIVERSE (full bleed) ──────────────────── */}
-        <section id="universe" className="py-24 border-t border-white/6 scroll-mt-16 overflow-hidden">
-          <div className="max-w-5xl mx-auto px-6 lg:px-10 mb-12">
-            <SectionHeading eyebrow="Ten Published Books" title="The Black Boy Lie Universe" />
-            <p className="mt-5 max-w-3xl text-sm leading-relaxed text-white/60">{CATALOG_EDITION_NOTE}</p>
+      <section id="lineage" className="wrap section" aria-labelledby="family">
+        <div className="prop-host grid items-center gap-8 md:grid-cols-[1fr_auto]">
+          <div>
+            <H2 id="family">My family</H2>
+            <p className="mt-4 max-w-2xl">The Knox and McNair families include clergy, teachers, artists and community leaders. This chart follows my mother's side.</p>
           </div>
-          <div className="relative">
-            {/* Horizontal scroll container */}
-            <div className="flex gap-5 px-6 md:px-10 overflow-x-auto pb-6 scrollbar-hide" style={{ scrollSnapType: "x mandatory" }}>
-              {BOOKS.map((book, i) => (
-                <Reveal key={i} delay={i * 0.06}>
-                  <motion.div
-                    className="flex-shrink-0 w-64 border border-white/8 p-6 hover:border-amber-400/30 transition-all duration-500 group cursor-default"
-                    style={{ scrollSnapAlign: "start" }}
-                    onHoverStart={() => setHoveredBook(i)}
-                    onHoverEnd={() => setHoveredBook(null)}
-                    whileHover={{ y: -4 }}>
-                    {/* Book cover */}
-                    <div className="aspect-[2/3] mb-6 border border-amber-400/10 relative overflow-hidden group-hover:border-amber-400/25 transition-colors duration-500">
-                      {book.cover ? (
-                        <img
-                          src={book.cover}
-                          alt={book.title}
-                          className="absolute inset-0 w-full h-full object-cover"
-                          loading="lazy"
-                          decoding="async"
-                        />
-                      ) : (
-                        <>
-                          <div className="absolute inset-0 bg-gradient-to-b from-amber-400/8 to-amber-900/5" />
-                          <div className="absolute inset-0 bg-gradient-to-br from-amber-400/5 via-transparent to-black/50" />
-                          <div className="absolute top-3 left-3 w-4 h-px bg-amber-400/40" />
-                          <div className="absolute top-3 right-3 w-4 h-px bg-amber-400/40" />
-                          <span className="font-serif text-amber-400/63 text-[40px] leading-none absolute bottom-4 left-4 z-10">{i + 1}</span>
-                        </>
-                      )}
-                    </div>
-                    <p className="text-[9px] uppercase tracking-[0.3em] text-amber-400/69 mb-2">Vol. {String(i + 1).padStart(2, "0")}</p>
-                    <h4 className="font-serif text-base text-white leading-snug mb-3 group-hover:text-amber-100 transition-colors duration-300">{book.title}</h4>
-                    <p className="text-white/57 text-xs leading-relaxed">{book.desc}</p>
-                  </motion.div>
-                </Reveal>
-              ))}
-              {/* View all CTA card */}
-              <Reveal delay={0.5}>
-                <Link href="/books">
-                  <div className="flex-shrink-0 w-48 border border-amber-400/20 p-6 flex flex-col items-center justify-center gap-4 hover:border-amber-400/50 hover:bg-amber-400/5 transition-all duration-500 cursor-pointer h-full min-h-[340px]">
-                    <div className="w-10 h-10 rounded-full border border-amber-400/30 flex items-center justify-center">
-                      <span className="text-amber-400 text-lg">→</span>
-                    </div>
-                    <span className="text-[10px] uppercase tracking-[0.3em] text-amber-400/72 text-center">View All Books</span>
-                  </div>
-                </Link>
-              </Reveal>
-            </div>
-          </div>
-        </section>
-
-        {/* ─── PHILOSOPHY ─────────────────────────────────── */}
-        <div className="max-w-5xl mx-auto px-6 lg:px-10">
-          <section className="py-16 border-t border-white/6">
-            <SectionHeading eyebrow="Milestones" title="Selected achievements" />
-            <p className="text-white/75 leading-relaxed">Ten published books, literary journal appearances, a 2025 Miles Hall Foundation Youth Summit essay finalist recognition and a history of varsity athletics.</p>
-            <Link href="/legacy" className="inline-block mt-5 text-amber-300 underline underline-offset-4">View the timeline</Link>
-          </section>
-
-          {/* ─── CONNECT ────────────────────────────────────── */}
-          <section id="connect" className="py-20 border-t border-white/6 scroll-mt-16">
-            <div className="grid md:grid-cols-3 gap-6">
-              {[
-                { icon: Trophy, title: "Athlete", desc: "Forward/center; former high school basketball and football athlete.", link: "/sports", cta: "Athletic Profile" },
-                { icon: Mic, title: "Speaker", desc: "Talks on discipline, Black boy voice, and creative work that lasts.", link: "/speaking", cta: "Speaking Info" },
-                { icon: Users, title: "Director", desc: "Director of Artists & Athletes For Change. Youth development.", link: "/contact", cta: "Connect" },
-              ].map((item, i) => (
-                <Reveal key={i} delay={i * 0.12}>
-                  <Link href={item.link}>
-                    <motion.div className="group p-8 border border-white/8 hover:border-amber-400/25 transition-all duration-500 cursor-pointer relative overflow-hidden h-full"
-                      whileHover={{ y: -2 }}>
-                      <motion.div className="absolute inset-0 bg-gradient-to-b from-amber-400/6 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                      <item.icon className="w-5 h-5 text-amber-400/69 mb-6 group-hover:text-amber-400 transition-colors duration-300 relative z-10" />
-                      <h3 className="font-serif text-xl text-white mb-3 relative z-10">{item.title}</h3>
-                      <p className="text-white/58 text-sm leading-relaxed mb-6 relative z-10">{item.desc}</p>
-                      <span className="text-[10px] uppercase tracking-[0.3em] text-amber-400/69 group-hover:text-amber-300 transition-colors duration-300 relative z-10">
-                        {item.cta} →
-                      </span>
-                    </motion.div>
-                  </Link>
-                </Reveal>
-              ))}
-            </div>
-
-            {/* All links */}
-            <Reveal delay={0.2} className="mt-16">
-              <p className="text-xs uppercase tracking-[0.4em] text-white/52 mb-6">Find Kiminou Online</p>
-              <div className="flex flex-wrap gap-6">
-                {SOCIAL_LINKS.map(l => (
-                  <a key={l.name} href={l.url} target="_blank" rel="noopener noreferrer"
-                    className="text-xs uppercase tracking-[0.2em] text-white/55 hover:text-amber-300 transition-colors duration-300 flex items-center gap-1.5 group">
-                    {l.name}
-                    <ExternalLink className="w-2.5 h-2.5 opacity-0 group-hover:opacity-100 transition-opacity" />
-                  </a>
-                ))}
-              </div>
-            </Reveal>
-          </section>
+          <Prop name="tree" className="w-40 md:w-60" />
         </div>
+        <div data-testid="maternal-family-tree" className="mt-8 space-y-6">
+          <ul className="grid gap-5 sm:grid-cols-2 lg:max-w-3xl">
+            <Person role="Great-grandfather" name="Rev. Elisha Bonaparte McNair" />
+            <Person role="Great-grandmother" name="Sarah Lee Williams McNair" />
+          </ul>
+          <ul className="grid gap-5 sm:grid-cols-2 lg:max-w-3xl">
+            <Person role="Maternal grandmother" name="Dr. Faye McNair-Knox" />
+            <Person role="Maternal grandfather" name="Ronald Knox" />
+          </ul>
+          <ul className="grid gap-5 sm:grid-cols-2 lg:max-w-3xl">
+            <Person role="Mother" name="RaShida Knox" />
+            <Person role="Me" name="Kiminou Knox" />
+          </ul>
+          <p>Elisha and Sarah Lee were Faye's parents. Faye and Ronald are RaShida's parents.</p>
+        </div>
+        <div data-testid="family-archive-branches" className="mt-12 grid gap-12 md:grid-cols-2">
+          <div className="space-y-4">
+            <h3>McNair branch</h3>
+            <p>Rev. Elisha Bonaparte McNair was a minister who served as an American military chaplain in postwar Germany. Sarah Lee was a teacher. The family archive cites Martha Stark's 1949 account, reprinted in <cite>Remapping Black Germany</cite>.</p>
+            <p>Their daughter Faye was born in Munich in 1950. Dr. Faye McNair-Knox became a scholar and the executive director of One East Palo Alto.</p>
+            <p>Her siblings named in family memorials are Joseph DeWitt McNair, Teirrah McNair, CorAnn Withers and Joyce Kolheim McNair.</p>
+          </div>
+          <div className="space-y-4">
+            <h3>Knox and connected branches</h3>
+            <p>Ronald Knox's sister was Estella Mavis Knox. Faye's daughters include RaShida Knox, Halili Knox and Muisi-Kongo Malonga. Matsoua Malonga and I are named among her grandsons.</p>
+            <p>RaShida is my mother. Her recorded interviews became part of a long-running study of language in East Palo Alto, and <Link href="/books/7-16-74-an-ode-to-rashida" className="link">7.16.74: An Ode to Rashida</Link> is for her.</p>
+            <p>Halili Knox is a performer and broadcaster. Muisi-Kongo Malonga works in dance and is the daughter of Faye and Malonga Casquelourd.</p>
+            <p>We're still researching the earlier Knox line.</p>
+          </div>
+        </div>
+        <FamilyDirectory />
+      </section>
 
-        <Footer />
-      </div>
-    </>
+      <section id="literary" className="wrap" aria-labelledby="writing">
+        <Slab tone="lilac">
+          <H2 id="writing">What I write about</H2>
+          <div className="mt-6 grid gap-8 md:grid-cols-3" id="faith">
+            <div><h3>Faith</h3><p className="mt-2">I grew up in the Black church. The poems ask God hard questions and don't pretend to have the answers yet. Doubt, desire, discipline and grace all end up in the same book.</p></div>
+            <div><h3>Being a man</h3><p className="mt-2">Boys get taught to be tough before anyone lets them be gentle. I write about unlearning that, and about men figuring out how to name what hurts.</p></div>
+            <div><h3>Mental health</h3><p className="mt-2">Therapy, breakdowns, loneliness and getting better all belong in poems for Black boys. If a book is for them, it should take their minds seriously too.</p></div>
+          </div>
+          <p className="mt-8 max-w-3xl">I write children's books too. I call the world all of this belongs to the Black Boy Lie universe: poems, stories, essays, pictures and live performance.</p>
+          <figure className="mt-8 max-w-3xl"><blockquote className="font-display text-2xl leading-snug">"Wear your skin like the crown it is. Speak your truth like the prophecy it is. Love yourself like the revolution it is."</blockquote><figcaption className="mt-2">From <Link href="/books/poems-black-boy" className="link">Poems from a Black Boy</Link></figcaption></figure>
+          <figure className="mt-8 max-w-3xl"><blockquote className="font-display text-2xl leading-snug">"Not everything that is faced can be changed, but nothing can be changed until it is faced."</blockquote><figcaption className="mt-2">James Baldwin</figcaption></figure>
+          <p className="mt-8 flex flex-wrap gap-x-6"><Link href="/books" className="link">See the books</Link><Link href="/press#literary-archive" className="link">Poems in journals</Link><Link href="/legacy" className="link">Timeline</Link></p>
+        </Slab>
+      </section>
+
+      <Anatomy />
+
+      <section className="wrap section grid gap-12 md:grid-cols-2">
+        <div id="athletics">
+          <H2>On the court</H2>
+          <p className="mt-4">I played basketball and football in high school, with seasons at Cristo Rey De La Salle, Bishop O'Dowd and Ygnacio Valley, where I graduated in {ATHLETIC_PROFILE.graduationYear}. I'm {ATHLETIC_PROFILE.height} and play forward and center. I haven't announced a college.</p>
+          <p className="mt-4"><Link href="/sports" className="link">Athletic profile</Link></p>
+        </div>
+        <div id="leadership">
+          <H2>With young people</H2>
+          <p className="mt-4">I'm a director at <Out href="https://www.aafcbuilders.org/">Artists and Athletes for Change</Out>, and I founded <Out href="https://instagram.com/theteeshirteenss">The TeeShirtTeens</Out>, where young people turn their ideas into finished work.</p>
+          <p className="mt-4">Neither one treats young artists and athletes as content or spectacle. We show up for the whole person, with mentorship and accountability, so what they make lasts.</p>
+          <p className="mt-4">Neither one treats young people as content. The point is to back them as whole people, with mentors, a path, and somebody holding them to it.</p>
+          <p className="mt-4"><Link href="/speaking" className="link">Bring me to your school or team</Link></p>
+        </div>
+      </section>
+
+      <section id="connect" className="wrap pb-12" aria-labelledby="online">
+        <H2 id="online">Find me online</H2>
+        <ul className="mt-5 flex flex-wrap gap-x-7 gap-y-2">
+          {SITE_SOCIAL_LINKS.map((l) => <li key={l.href}><Out href={l.href}>{l.label}</Out></li>)}
+        </ul>
+      </section>
+    </Page>
   );
 }

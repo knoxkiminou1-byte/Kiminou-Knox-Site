@@ -1,30 +1,10 @@
-import { Helmet } from "react-helmet-async";
-import { Link } from "wouter";
-import { ArrowLeft } from "lucide-react";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
+import { Btn, Page, PageHead } from "@/components/clay/kit";
 
 export default function NotFound() {
   return (
-    <>
-      <Helmet>
-        <title>Find Your Way Back — Kiminou Knox</title>
-        <meta name="robots" content="noindex,nofollow" />
-      </Helmet>
-      <Header />
-      <main id="main-content" className="min-h-screen bg-black flex items-center justify-center px-6">
-        <div className="text-center">
-          <p className="text-xs uppercase tracking-[0.4em] text-amber-400/66 mb-6">404</p>
-          <h1 className="font-serif text-5xl font-light text-white mb-6">Every page leads somewhere</h1>
-          <p className="text-white/58 mb-8 max-w-sm mx-auto">
-            This one has moved on. The rest of the story is still here — pick up where it continues.
-          </p>
-          <Link href="/" className="inline-flex items-center gap-2 text-amber-400/72 hover:text-amber-300 transition-colors text-xs uppercase tracking-[0.3em]">
-            <ArrowLeft className="w-3 h-3" /> Return home
-          </Link>
-        </div>
-      </main>
-      <Footer />
-    </>
+    <Page>
+      <PageHead title="That page isn't here" act="shrug"><p>The link may be old, or the page moved. Try the search, or start from home.</p></PageHead>
+      <div className="wrap flex flex-wrap gap-x-8 gap-y-5 pb-24 pl-2"><Btn href="/">Go home</Btn><Btn href="/search" tone="court">Search the site</Btn></div>
+    </Page>
   );
 }

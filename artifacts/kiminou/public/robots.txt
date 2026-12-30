@@ -1,14 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /admin/
-Disallow: /splash
-
-User-agent: Googlebot
-Allow: /
-Disallow: /admin/
-
-User-agent: Googlebot-Image
-Allow: /
+Disallow: /api/
 
 Sitemap: https://www.kiminouknox.com/sitemap.xml
 Sitemap: https://www.kiminouknox.com/image-sitemap.xml
